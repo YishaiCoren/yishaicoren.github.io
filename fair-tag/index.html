@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fair Tag demo</title>
+<title>Fair Tag</title>
+<meta name="claude:search" content="A price-finder website. You search for a product such as a phone, laptop, console or appliance, pick a country, and see a fair price range for buying it new and second hand, check whether a price you saw is a good deal on a price ruler, and get links to shops and marketplaces. Bold cobalt header with a big search box, price-tag style result cards and a browsable product list. Similar to a price comparison or deal-checker site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -11,7 +12,7 @@
    IDEA: a shop price tag + a ruler that shows where a price sits
    PICTURE: two big price tags (new / used) and a live price meter with your price marked
    COLOUR and TYPE: white ground, cobalt header field, sharp tag-yellow accent; Archivo 800 + Archivo
-   LAYOUT: search band on top, result tags, meter + checker, then where-to-buy in two columns */
+   LAYOUT: search band on top, result tags, meter + checker, where-to-buy, then browse-all list */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b7);--line:light-dark(#e3e5ea,#262a33);--card:light-dark(#f5f6f8,#171a21);--cob:light-dark(#2340d8,#1b2c8c);--cobInk:#ffffff;--tag:#ffd23f;--tagInk:#14161a;--good:light-dark(#0b7a43,#4fd18b);--warn:light-dark(#a35400,#ffb454);--used:light-dark(#7d8597,#6b7385);--new:light-dark(#2340d8,#6f87ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -22,6 +23,8 @@ h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
 .small{font-size:13px;color:var(--soft)}
 button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.pill{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:start}
+.pill:hover{border-color:var(--new)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -46,14 +49,14 @@ button,input,select{font:inherit;font-size:16px}
  <div class="wrap">
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15 15 3h11v11L14 26z" fill="#ffd23f"/><circle cx="21" cy="9" r="2.4" fill="#2340d8"/></svg>Fair Tag</div>
   <h1>Know the right price before you buy</h1>
-  <p class="lead">Search any product to see what a fair price is new and second hand, check a price you've been offered, and jump straight to places that sell it.</p>
+  <p class="lead">Search a product to see what a fair price is new and second hand, check a price you've been offered, and jump straight to places that sell it.</p>
   <form class="search" id="f" role="search">
    <input id="q" list="sugg" placeholder="Search a product, e.g. AirPods Pro" aria-label="Product to search" autocomplete="off">
    <datalist id="sugg"></datalist>
    <select id="cty" aria-label="Country"><option value="us">🇺🇸 USA ($)</option><option value="il">🇮🇱 Israel (₪)</option><option value="uk">🇬🇧 UK (£)</option></select>
    <button type="submit">Search</button>
   </form>
-  <div class="chips" id="chips" aria-label="Try one of these"></div>
+  <div class="chips" id="chips" aria-label="Popular searches"></div>
  </div>
 </header>
 
@@ -69,6 +72,7 @@ button,input,select{font:inherit;font-size:16px}
 .tagc .d{font-size:15px}
 .tagc.n .d{color:#3b3a2c}
 .miss{border:2px dashed var(--line);border-radius:16px;padding:22px 24px}
+.alt{margin-top:20px}.alt p{margin:0 0 8px}.alt div{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.tags{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
@@ -131,6 +135,21 @@ button,input,select{font:inherit;font-size:16px}
   <div class="tip" id="tip"></div>
  </div>
 </section>
+
+<style>
+.all{border-top:1px solid var(--line)}
+.all summary{cursor:pointer;font-weight:800;font-size:22px;min-height:44px;display:flex;align-items:center}
+.all h3{font-size:16px;margin:22px 0 10px;color:var(--soft)}
+.all .list{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section class="band all">
+ <div class="wrap">
+  <details id="browse">
+   <summary id="browseT">Browse every product we have prices for</summary>
+   <div id="browseL"></div>
+  </details>
+ </div>
+</section>
 </main>
 
 <style>
@@ -139,30 +158,28 @@ footer p{max-width:70ch;margin:0 0 8px}
 </style>
 <footer class="band small">
  <div class="wrap">
-  <p><strong>This is a demo.</strong> Prices shown are made-up sample ranges for six products, so you can see how the site would feel. In the real site, prices would be looked up live for any product.</p>
-  <p>Shop links are real searches on those sites.</p>
+  <p id="upd"></p>
+  <p>Shop links are real searches on those sites. Fair Tag doesn't sell anything and isn't paid by any shop.</p>
  </div>
 </footer>
 
+<script src="prices.js"></script>
 <script>
 {
-const P=[
- {name:'iPhone 16 (128GB)',al:['iphone','iphone 16','apple phone'],n:[629,729],u:[430,520],apple:1,phone:1,tip:'When buying a used iPhone, ask for a screenshot of Battery Health (above 85% is good) and make sure it is signed out of iCloud before you pay.'},
- {name:'AirPods Pro 2',al:['airpods','airpods pro','earbuds'],n:[169,219],u:[90,130],apple:1,tip:'Fake AirPods are very common second hand. Check the serial number on Apple\'s coverage site before paying.'},
- {name:'Nintendo Switch 2',al:['switch','switch 2','nintendo'],n:[449,499],u:[360,420],tip:'Used consoles: ask whether games or accessories are included, and test the controllers in person if you can.'},
- {name:'PlayStation 5 Slim',al:['ps5','playstation','playstation 5'],n:[399,499],u:[280,350],tip:'Check whether it is the disc or digital edition. The disc version is usually worth about 10–15% more.'},
- {name:'MacBook Air M3 13"',al:['macbook','macbook air','laptop','mac'],n:[799,999],u:[600,750],apple:1,tip:'For a used MacBook, check the battery cycle count (under 300 is great) and that Activation Lock is turned off.'},
- {name:'Dyson V15 Detect',al:['dyson','vacuum','v15'],n:[549,699],u:[300,420],tip:'Used vacuums: ask how old the battery is. A replacement battery can cost a big part of the used price.'}
-];
+const D=window.FT_DATA||{items:[],tips:{},updated:''};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
+const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d')};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
+const CATS={phone:'Phones',tablet:'Tablets and e-readers',laptop:'Laptops and computers',watch:'Smartwatches',audio:'Headphones and earbuds',console:'Game consoles and VR',camera:'Cameras',home:'Home and kitchen'};
+const POPULAR=['iPhone 18 Pro','Galaxy S26 Ultra','AirPods Pro 3','PlayStation 5','MacBook Air 13" (M5)','Nintendo Switch 2','Dyson V15 Detect'];
 const e=encodeURIComponent;
 const C={
- us:{sym:'$',f:1,loc:'en-US',
+ us:{sym:'$',loc:'en-US',place:'the USA',f:{},fd:1,
   newS:[{n:'Amazon',u:q=>'https://www.amazon.com/s?k='+e(q)},{n:'Best Buy',u:q=>'https://www.bestbuy.com/site/searchpage.jsp?st='+e(q)},{n:'Walmart',u:q=>'https://www.walmart.com/search?q='+e(q)},{n:'Apple.com',apple:1,u:q=>'https://www.apple.com/us/search/'+e(q)}],
   usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Swappa',phone:1,u:q=>'https://swappa.com/search?q='+e(q)}]},
- il:{sym:'₪',f:4.1,loc:'he-IL',
+ il:{sym:'₪',loc:'he-IL',place:'Israel',f:{phone:4.4,tablet:4.4,laptop:4.4},fd:4.3,
   newS:[{n:'Zap (compares shops)',u:q=>'https://www.zap.co.il/search.aspx?keyword='+e(q)},{n:'Apple Israel',apple:1,u:q=>'https://www.apple.com/il/search/'+e(q)},{n:'Amazon (ships to Israel)',u:q=>'https://www.amazon.com/s?k='+e(q)}],
   usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'Yad2',u:q=>'https://www.yad2.co.il/products/all?text='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)}]},
- uk:{sym:'£',f:0.9,loc:'en-GB',
+ uk:{sym:'£',loc:'en-GB',place:'the UK',f:{phone:1,tablet:1,laptop:1},fd:0.9,
   newS:[{n:'Amazon UK',u:q=>'https://www.amazon.co.uk/s?k='+e(q)},{n:'Argos',u:q=>'https://www.argos.co.uk/search/'+e(q)+'/'},{n:'Apple UK',apple:1,u:q=>'https://www.apple.com/uk/search/'+e(q)}],
   usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay UK (used)',u:q=>'https://www.ebay.co.uk/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Gumtree',u:q=>'https://www.gumtree.com/search?q='+e(q)}]}
 };
@@ -174,40 +191,53 @@ try{const s=localStorage.getItem('fairtag-cty');if(s&&C[s])cty=s}catch(_){}
 $('cty').value=cty;
 
 const money=v=>C[cty].sym+Math.round(v).toLocaleString(C[cty].loc);
-const conv=r=>r.map(v=>rnd(v*C[cty].f));
+const conv=(r,cat)=>{const c=C[cty],f=c.f[cat]||c.fd;return r.map(v=>rnd(v*f))};
+const idx=name=>P.findIndex(p=>p.name===name);
+const btn=(p,cls)=>'<button type="button" class="'+cls+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</button>';
 
 $('sugg').innerHTML=P.map(p=>'<option value="'+esc(p.name)+'">').join('');
-$('chips').innerHTML=P.map((p,i)=>'<button type="button" data-i="'+i+'">'+esc(p.name)+'</button>').join('');
+$('chips').innerHTML=POPULAR.map(n=>P[idx(n)]).filter(Boolean).map(p=>btn(p,'')).join('');
+$('browseT').textContent='Browse all '+P.length+' products we have prices for';
+$('browseL').innerHTML=Object.keys(CATS).map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>btn(p,'pill')).join('')+'</div>':''}).join('');
+$('upd').textContent='Prices are estimates of typical prices as of '+D.updated+', based on official prices and common shop deals. Used prices are for items in good condition. Prices for Israel and the UK are worked out from US prices with typical local mark-ups, so it is worth checking local shops too.';
 
-function find(q){
- const s=q.trim().toLowerCase();if(!s)return null;
- return P.find(p=>p.name.toLowerCase()===s)||P.find(p=>p.name.toLowerCase().includes(s)||p.al.some(a=>a===s||s.includes(a)))||null;
+function search(q){
+ const t=norm(q).split(' ').filter(Boolean);if(!t.length)return {best:null,more:[],near:[]};
+ const hit=(p,x)=>p.words.some(w=>w===x||(!/^\d+$/.test(x)&&x.length>=3&&w.startsWith(x)));
+ const sc=P.map((p,i)=>({p,i,m:t.filter(x=>hit(p,x)).length}));
+ const full=sc.filter(s=>s.m===t.length).sort((a,b)=>a.p.len-b.p.len||a.i-b.i).map(s=>s.p);
+ if(full.length)return {best:full[0],more:full.slice(1,9),near:[]};
+ const near=sc.filter(s=>s.m>0&&s.m>=Math.ceil(t.length/2)).sort((a,b)=>b.m-a.m||a.p.len-b.p.len).slice(0,8).map(s=>s.p);
+ return {best:null,more:[],near};
 }
 
 function render(){
- const c=C[cty];
- const r=$('res'),chk=$('chk');
+ const c=C[cty],r=$('res'),chk=$('chk');
+ const s=search(query);cur=s.best;
  if(cur){
-  const n=conv(cur.n),u=conv(cur.u);
-  r.innerHTML='<h2>'+esc(cur.name)+'</h2><p class="sub">Fair prices in '+({us:'the USA',il:'Israel',uk:'the UK'})[cty]+'. Sample prices.</p>'+
-   '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">Under '+money(n[0])+' is a great deal from a trusted shop.</div></div>'+
-   '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>';
+  const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
+  const nd=cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
+  r.innerHTML='<h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p>'+
+   '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
+   '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
+   (s.more.length?'<div class="alt"><p class="small">Looking for a different model?</p><div>'+s.more.map(p=>btn(p,'pill')).join('')+'</div></div>':'');
   chk.hidden=false;drawMeter();
-  $('tip').hidden=false;$('tip').textContent='Tip: '+cur.tip;
+  const tip=D.tips[cur.cat];$('tip').hidden=!tip;$('tip').textContent=tip?'Tip: '+tip:'';
  }else{
-  r.innerHTML='<div class="miss"><h2 style="font-size:24px">No sample prices for “'+esc(query)+'” in this demo</h2><p class="sub" style="margin:8px 0 0">The demo only knows the six products above. In the real site, any product would get live prices. The shop links below still search for “'+esc(query)+'”.</p></div>';
+  r.innerHTML='<div class="miss"><h2 style="font-size:24px">We don\'t have “'+esc(query)+'” in our price list yet</h2><p class="sub" style="margin:8px 0 0">The shop links below still search for it, so you can compare prices there.</p>'+
+   (s.near.length?'<div class="alt"><p class="small">Did you mean one of these?</p><div>'+s.near.map(p=>btn(p,'pill')).join('')+'</div></div>':'<p class="small" style="margin:12px 0 0">Tip: try a shorter search, like “iPhone 17” or “PS5”, or browse the full list further down.</p>')+'</div>';
   chk.hidden=true;$('tip').hidden=true;
  }
- const q=cur?cur.name.replace(/\s*\(.*?\)/,'').replace('"',''):query;
+ const q=cur?cur.name.replace(/[()"]/g,'').replace(/\s+/g,' ').trim():query;
  const isApple=cur?cur.apple:/apple|iphone|ipad|mac|airpods/i.test(query);
- const isPhone=cur?cur.phone:/phone|galaxy|pixel/i.test(query);
+ const isPhone=cur?cur.cat==='phone':/phone|galaxy|pixel/i.test(query);
  const li=s=>'<li><a href="'+esc(s.u(q))+'" target="_blank" rel="noopener">'+esc(s.n)+'<span>Search ↗</span></a></li>';
  $('newL').innerHTML=c.newS.filter(s=>!s.apple||isApple).map(li).join('');
  $('usedL').innerHTML=c.usedS.filter(s=>!s.phone||isPhone).map(li).join('');
 }
 
 function drawMeter(){
- const n=conv(cur.n),u=conv(cur.u);
+ const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
  const lo0=u[0]*0.6,hi0=n[1]*1.25,raw=(hi0-lo0)/5,mag=10**Math.floor(Math.log10(raw));
  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);
  const lo=Math.max(0,Math.floor(lo0/step)*step),hi=Math.ceil(hi0/step)*step;
@@ -226,19 +256,20 @@ function drawMeter(){
  vd.innerHTML=[['If new',judge(n,'new')],['If used',judge(u,'used')]].map(([l,[c,t]])=>'<p class="'+c+'"><span>'+l+'</span> '+t+'</p>').join('');
 }
 
-function go(q){query=q.trim();if(!query)return;cur=find(query);checked=0;$('pp').value='';$('q').value=cur?cur.name:query;render()}
+function go(q){query=q.trim();if(!query)return;checked=0;$('pp').value='';render();$('q').value=cur?cur.name:query}
+function pick(ev){const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
-$('chips').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)go(P[+b.dataset.i].name)});
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
+$('res').addEventListener('click',pick);
+$('browseL').addEventListener('click',pick);
 $('cty').addEventListener('change',()=>{cty=$('cty').value;try{localStorage.setItem('fairtag-cty',cty)}catch(_){}$('pp').value='';checked=0;if(query)render()});
 $('pf').addEventListener('submit',ev=>{ev.preventDefault();checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 $('pp').addEventListener('input',()=>{checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 
 /* open mid-use */
-go('iPhone 16 (128GB)');
-$('pp').value=Math.round(conv(P[0].u)[1]*1.08);
-checked=+$('pp').value;
-drawMeter();
+go('iPhone 18 Pro');
+if(cur){$('pp').value=Math.round(conv(cur.u,cur.cat)[1]*1.08);checked=+$('pp').value;drawMeter()}
 }
 </script>
 </body>
