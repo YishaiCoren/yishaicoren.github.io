@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photos – Fair Tag</title>
+<meta name="claude:search" content="The photo page of a price-finder website. It shows a swipeable gallery of free product photos for one product, with arrows, thumbnails and a credit line naming the photographer and licence, plus a link back to the product's prices. Cobalt header, large photo stage, thumbnail strip. Similar to a product image gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: same friendly shopping helper as the main page
+   IDEA: a shop window: one product, big, under good light
+   PICTURE: the photo stage itself, swipeable, with a thumbnail strip
+   COLOUR and TYPE: white ground, cobalt top bar, tag-yellow accent; Archivo
+   LAYOUT: slim bar, title, stage, thumbs, credit, back-to-prices */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14161a,#eef0f4);--soft:light-dark(#5b6170,#a3a9b7);--line:light-dark(#e3e5ea,#262a33);--card:light-dark(#f5f6f8,#171a21);--cob:light-dark(#2340d8,#1b2c8c);--tag:#ffd23f;--tagInk:#14161a;--new:light-dark(#2340d8,#6f87ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1{font-weight:800;line-height:1.05;text-wrap:balance;margin:0;font-size:clamp(30px,4.5vw,46px)}
+a{color:var(--new)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--cob);color:#fff;padding:14px 0}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:#fff;text-decoration:none}
+.back{color:#fff;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center}
+.back:hover{background:rgba(255,255,255,.15)}
+.head{padding-top:28px;padding-bottom:18px}
+.head p{color:var(--soft);margin:8px 0 0}
+</style>
+<div class="bar"><div class="wrap">
+ <a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 15 15 3h11v11L14 26z" fill="#ffd23f"/><circle cx="21" cy="9" r="2.4" fill="#2340d8"/></svg>Fair Tag</a>
+ <a class="back" id="back" href="index.html">← Back to prices</a>
+</div></div>
+<div class="wrap head"><h1 id="title">Photos</h1><p id="note"></p></div>
+
+<style>
+.stagebox{position:relative}
+.stage{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:20px;background:var(--card);border:1px solid var(--line);scrollbar-width:none}
+.stage::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;height:min(68vh,560px);display:flex;align-items:center;justify-content:center;padding:12px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,22,26,.72);color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nav:hover{background:rgba(20,22,26,.9)}
+.nav.p{left:12px}.nav.n{right:12px}
+.count{position:absolute;top:12px;right:12px;background:rgba(20,22,26,.72);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px}
+.thumbs button{flex:none;width:84px;height:84px;padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer}
+.thumbs button[aria-current=true]{border-color:var(--tag);box-shadow:0 0 0 2px var(--tag)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.credit{color:var(--soft);font-size:14px;margin:10px 0 0;min-height:44px}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:28px}
+.empty p{margin:8px 0 0;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:800;text-decoration:none}
+.btn.y{background:var(--tag);color:var(--tagInk)}
+.btn.o{border:1px solid var(--line);color:var(--ink)}
+@media(max-width:600px){.nav{width:40px;height:40px;font-size:20px}.slide{height:52vh}}
+</style>
+<main class="wrap">
+ <div id="gallery"></div>
+ <div class="links" id="links"></div>
+</main>
+
+<style>
+footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--soft);font-size:13px}
+footer p{max-width:70ch;margin:0}
+</style>
+<footer><div class="wrap"><p>Photos come from Wikimedia Commons, a library of free photos. Each one is used under the licence shown with it. Tap the credit line to see the original file and its licence.</p></div></footer>
+
+<script src="prices.js"></script>
+<script src="photos.js"></script>
+<script>
+{
+const D=window.FT_DATA||{items:[]},PH=window.FT_PHOTOS||{};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
+const page=f=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_'));
+const licUrl=l=>{const m=/^CC (BY(?:-SA)?) (\d\.\d)(?: (\w+))?/.exec(l);if(m)return 'https://creativecommons.org/licenses/'+m[1].toLowerCase()+'/'+m[2]+'/'+(m[3]?m[3]+'/':'');if(/^CC0/.test(l))return 'https://creativecommons.org/publicdomain/zero/1.0/';return ''};
+let name='';try{name=new URLSearchParams(location.search).get('p')||''}catch(_){}
+const item=D.items.find(r=>r[0]===name);
+const pics=PH[name]||[];
+const priceLink='index.html?q='+encodeURIComponent(name);
+if(!item){
+ $('title').textContent='Product not found';
+ $('gallery').innerHTML='<div class="empty"><strong>We couldn\'t find that product.</strong><p>Go back and search for it again.</p></div>';
+ $('links').innerHTML='<a class="btn y" href="index.html">Go to Fair Tag</a>';
+}else{
+ document.title=name+' photos – Fair Tag';
+ $('title').textContent=name;
+ $('note').textContent=item[8]||'';
+ $('back').href=priceLink;
+ $('links').innerHTML='<a class="btn y" href="'+priceLink+'">See fair prices for '+esc(name)+'</a><a class="btn o" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(name.replace(/[()"]/g,''))+'" target="_blank" rel="noopener">More photos on Google ↗</a>';
+ if(!pics.length){
+  $('gallery').innerHTML='<div class="empty"><strong>We don\'t have a free photo of '+esc(name)+' yet.</strong><p>We only show photos that are free to use. You can find more photos with the button below.</p></div>';
+ }else{
+  $('gallery').innerHTML='<div class="stagebox"><div class="stage" id="stage" tabindex="0" aria-label="Photos of '+esc(name)+'">'+
+   pics.map((p,i)=>'<div class="slide"><img src="'+esc(img(p[0],1280))+'" alt="'+esc(name)+' photo '+(i+1)+'"'+(i?' loading="lazy"':'')+'></div>').join('')+'</div>'+
+   (pics.length>1?'<button class="nav p" id="prev" aria-label="Previous photo">‹</button><button class="nav n" id="next" aria-label="Next photo">›</button><div class="count" id="count"></div>':'')+'</div>'+
+   (pics.length>1?'<div class="thumbs" id="thumbs">'+pics.map((p,i)=>'<button type="button" data-i="'+i+'" aria-label="Photo '+(i+1)+'"><img src="'+esc(img(p[0],200))+'" alt="" loading="lazy"></button>').join('')+'</div>':'')+
+   '<p class="credit" id="credit"></p>';
+  const st=$('stage');let cur=-1;
+  const show=i=>{if(i===cur)return;cur=i;const p=pics[i];const lu=licUrl(p[2]);
+   $('credit').innerHTML='Photo: '+esc(p[1]||'Unknown')+' · '+(lu?'<a href="'+lu+'" target="_blank" rel="noopener">'+esc(p[2])+'</a>':esc(p[2]))+' · <a href="'+page(p[0])+'" target="_blank" rel="noopener">'+esc(p[0])+'</a> on Wikimedia Commons';
+   if($('count'))$('count').textContent=(i+1)+' / '+pics.length;
+   document.querySelectorAll('#thumbs button').forEach((b,j)=>b.setAttribute('aria-current',j===i));};
+  const go=i=>{i=(i+pics.length)%pics.length;st.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});show(i)};
+  st.addEventListener('scroll',()=>show(Math.round(st.scrollLeft/st.clientWidth)));
+  if($('prev')){$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1))}
+  if($('thumbs'))$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)go(+b.dataset.i)});
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)});
+  show(0);
+ }
+}
+}
+</script>
+</body>
+</html>
