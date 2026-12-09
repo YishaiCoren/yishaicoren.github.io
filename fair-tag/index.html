@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fair Tag</title>
-<meta name="claude:search" content="A price-finder website. You search for a product such as a phone, laptop, console or appliance, pick a country, and see a fair price range for buying it new and second hand, check whether a price you saw is a good deal on a price ruler, and get links to shops and marketplaces. Bold cobalt header with a big search box, price-tag style result cards and a browsable product list. Similar to a price comparison or deal-checker site.">
+<meta name="claude:search" content="A price-finder website. You search for a product such as a phone, laptop, console or appliance, pick a country, and see a fair price range for buying it new and second hand, check whether a price you saw is a good deal on a price ruler, compare models side by side, and get links to shops and marketplaces. Bold cobalt header with a big search box, price-tag style result cards and a browsable product list. Similar to a price comparison or deal-checker site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,24 @@ button,input,select{font:inherit;font-size:16px}
 .tagc.n .d{color:#3b3a2c}
 .miss{border:2px dashed var(--line);border-radius:16px;padding:22px 24px}
 .alt{margin-top:20px}.alt p{margin:0 0 8px}.alt div{display:flex;flex-wrap:wrap;gap:8px}
+.cmp{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
+.cmp h3{font-size:22px;margin-bottom:6px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill[aria-pressed=true]::before{content:"✓ "}
+.cscroll{overflow-x:auto}
+.ct{width:100%;border-collapse:collapse;min-width:520px}
+.ct th,.ct td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ct thead th{font-size:17px;font-weight:800;line-height:1.2}
+.ct thead th.me{background:var(--tag);color:var(--tagInk);border-radius:10px 10px 0 0}
+.ct td.me{background:color-mix(in srgb,var(--tag) 14%,transparent)}
+.ct th[scope=row]{color:var(--soft);font-weight:500;font-size:14px;width:9.5em}
+.ct .pr{font-weight:800;font-size:18px;white-space:nowrap}
+.ct .best{display:block;font-size:12px;font-weight:700;color:var(--good)}
+.ct .see{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
+.ct .see:hover{border-color:var(--new)}
+.csum{margin:16px 0 0;max-width:70ch}
+.csum p{margin:0 0 6px}
 @media(max-width:600px){.tags{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main>
@@ -168,7 +186,7 @@ footer p{max-width:70ch;margin:0 0 8px}
 {
 const D=window.FT_DATA||{items:[],tips:{},updated:''};
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
-const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d')};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
+const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d'),note:r[8]||''};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
 const CATS={phone:'Phones',tablet:'Tablets and e-readers',laptop:'Laptops and computers',watch:'Smartwatches',audio:'Headphones and earbuds',console:'Game consoles and VR',camera:'Cameras',home:'Home and kitchen'};
 const POPULAR=['iPhone 18 Pro','Galaxy S26 Ultra','AirPods Pro 3','PlayStation 5','MacBook Air 13" (M5)','Nintendo Switch 2','Dyson V15 Detect'];
 const e=encodeURIComponent;
@@ -186,7 +204,7 @@ const C={
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const rnd=v=>v<100?Math.round(v/5)*5:v<1000?Math.round(v/10)*10:Math.round(v/50)*50;
-let cty='us',cur=null,query='',checked=0;
+let cty='us',cur=null,query='',checked=0,cmp=[],opts=[],cmpFor=null;
 try{const s=localStorage.getItem('fairtag-cty');if(s&&C[s])cty=s}catch(_){}
 $('cty').value=cty;
 
@@ -220,7 +238,11 @@ function render(){
   r.innerHTML='<h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p>'+
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
    '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
-   (s.more.length?'<div class="alt"><p class="small">Looking for a different model?</p><div>'+s.more.map(p=>btn(p,'pill')).join('')+'</div></div>':'');
+   '<div class="cmp" id="cmpBox"></div>';
+  opts=siblings(cur,s.more);
+  if(cmpFor!==cur){cmpFor=cur;cmp=opts.slice(0,1)}
+  cmp=cmp.filter(p=>opts.includes(p));
+  renderCmp();
   chk.hidden=false;drawMeter();
   const tip=D.tips[cur.cat];$('tip').hidden=!tip;$('tip').textContent=tip?'Tip: '+tip:'';
  }else{
@@ -234,6 +256,37 @@ function render(){
  const li=s=>'<li><a href="'+esc(s.u(q))+'" target="_blank" rel="noopener">'+esc(s.n)+'<span>Search ↗</span></a></li>';
  $('newL').innerHTML=c.newS.filter(s=>!s.apple||isApple).map(li).join('');
  $('usedL').innerHTML=c.usedS.filter(s=>!s.phone||isPhone).map(li).join('');
+}
+
+function siblings(p,more){
+ const l=more.filter(x=>x!==p);
+ const mid=x=>(x.n[0]+x.n[1])/2;
+ P.filter(x=>x.cat===p.cat&&x!==p&&!l.includes(x)).sort((a,b)=>Math.abs(mid(a)-mid(p))-Math.abs(mid(b)-mid(p))).forEach(x=>{if(l.length<6)l.push(x)});
+ return l.slice(0,8);
+}
+
+function renderCmp(){
+ const box=$('cmpBox');if(!box)return;
+ if(!opts.length){box.hidden=true;return}
+ box.hidden=false;
+ const list=[cur,...cmp];
+ const rng=(p,k)=>conv(p[k],p.cat);
+ const mid=(p,k)=>{const r=rng(p,k);return (r[0]+r[1])/2};
+ const low=k=>list.reduce((a,b)=>mid(b,k)<mid(a,k)?b:a);
+ const cheapN=low('n'),cheapU=low('u');
+ const cell=(p,i,html)=>'<td class="'+(i?'':'me')+'">'+html+'</td>';
+ const priceRow=(label,k,cheap)=>'<tr><th scope="row">'+label+'</th>'+list.map((p,i)=>{const r=rng(p,k);return cell(p,i,'<span class="pr">'+money(r[0])+' – '+money(r[1])+'</span>'+(list.length>1&&p===cheap?'<span class="best">Cheapest</span>':''))}).join('')+'</tr>';
+ let h='<h3>Compare with other models</h3><p class="small" style="margin:0">Pick up to 3 models to see them side by side with '+esc(cur.name)+'.</p>'+
+  '<div class="picks">'+opts.map(p=>'<button type="button" class="pill" data-c="'+P.indexOf(p)+'" aria-pressed="'+cmp.includes(p)+'">'+esc(p.name)+'</button>').join('')+'</div>';
+ if(!cmp.length){box.innerHTML=h+'<p class="small">Tap a model above to compare it.</p>';return}
+ h+='<div class="cscroll"><table class="ct"><thead><tr><td></td>'+list.map((p,i)=>'<th scope="col" class="'+(i?'':'me')+'">'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+
+  priceRow('Good price new','n',cheapN)+priceRow('Good price second hand','u',cheapU)+
+  '<tr><th scope="row">Best for</th>'+list.map((p,i)=>cell(p,i,esc(p.note))).join('')+'</tr>'+
+  '<tr><th scope="row"></th>'+list.map((p,i)=>cell(p,i,i?'<button type="button" class="see" data-i="'+P.indexOf(p)+'">See full details</button>':'<span class="small">Showing now</span>')).join('')+'</tr>'+
+  '</tbody></table></div>';
+ const diff=(o,k)=>{const d=mid(o,k)-mid(cur,k);return Math.abs(d)<1?'the same':'about '+money(rnd(Math.abs(d)))+(d>0?' more':' less')};
+ h+='<div class="csum">'+cmp.map(o=>'<p><strong>'+esc(o.name)+'</strong> costs '+diff(o,'n')+' than '+esc(cur.name)+' new, and '+diff(o,'u')+' second hand.</p>').join('')+'</div>';
+ box.innerHTML=h;
 }
 
 function drawMeter(){
@@ -257,7 +310,10 @@ function drawMeter(){
 }
 
 function go(q){query=q.trim();if(!query)return;checked=0;$('pp').value='';render();$('q').value=cur?cur.name:query}
-function pick(ev){const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
+function pick(ev){
+ const c=ev.target.closest('button[data-c]');
+ if(c){const p=P[+c.dataset.c];if(cmp.includes(p))cmp=cmp.filter(x=>x!==p);else{if(cmp.length>=3)cmp.shift();cmp.push(p)}renderCmp();return}
+ const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
