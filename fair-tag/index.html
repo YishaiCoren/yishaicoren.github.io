@@ -73,6 +73,15 @@ button,input,select{font:inherit;font-size:16px}
 .tagc.n .d{color:#3b3a2c}
 .miss{border:2px dashed var(--line);border-radius:16px;padding:22px 24px}
 .alt{margin-top:20px}.alt p{margin:0 0 8px}.alt div{display:flex;flex-wrap:wrap;gap:8px}
+.hero{display:flex;gap:18px;align-items:center;margin-bottom:24px}
+.hero .sub{margin:6px 0 0!important}
+.ph{flex:none;width:120px;height:120px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;text-decoration:none;color:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph span{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.ph.none{font-size:12px;text-align:center;padding:10px;line-height:1.3}
+.ph:hover{border-color:var(--new)}
+@media(max-width:480px){.ph{width:88px;height:88px}}
+.ct .thumb{display:block;width:64px;height:64px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:var(--card)}
 .cmp{margin-top:32px;padding-top:24px;border-top:1px solid var(--line)}
 .cmp h3{font-size:22px;margin-bottom:6px}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
@@ -178,13 +187,18 @@ footer p{max-width:70ch;margin:0 0 8px}
  <div class="wrap">
   <p id="upd"></p>
   <p>Shop links are real searches on those sites. Fair Tag doesn't sell anything and isn't paid by any shop.</p>
+  <p>Product photos come from <a href="https://commons.wikimedia.org/" style="color:inherit">Wikimedia Commons</a> and are used under their free licences. The photographer and licence are shown with each photo.</p>
  </div>
 </footer>
 
 <script src="prices.js"></script>
+<script src="photos.js"></script>
 <script>
 {
 const D=window.FT_DATA||{items:[],tips:{},updated:''};
+const PH=window.FT_PHOTOS||{};
+const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
+const photoLink=p=>'photos.html?p='+encodeURIComponent(p.name);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
 const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d'),note:r[8]||''};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
 const CATS={phone:'Phones',tablet:'Tablets and e-readers',laptop:'Laptops and computers',watch:'Smartwatches',audio:'Headphones and earbuds',console:'Game consoles and VR',camera:'Cameras',home:'Home and kitchen'};
@@ -235,7 +249,9 @@ function render(){
  if(cur){
   const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
   const nd=cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
-  r.innerHTML='<h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p>'+
+  const pics=PH[cur.name]||[];
+  const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>Photos ('+pics.length+')</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
+  r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p></div></div>'+
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
    '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
    '<div class="cmp" id="cmpBox"></div>';
@@ -281,7 +297,7 @@ function renderCmp(){
  let h='<h3>Compare models</h3><p class="small" style="margin:0">Pick 2 to 4 models to see them side by side. You can leave out '+esc(cur.name)+' if you want to compare other models.</p>'+
   '<div class="picks">'+opts.map(p=>'<button type="button" class="pill" data-c="'+P.indexOf(p)+'" aria-pressed="'+cmp.includes(p)+'">'+esc(p.name)+(p===cur?' (this one)':'')+'</button>').join('')+'</div>';
  if(list.length<2){box.innerHTML=h+'<p class="small">Pick '+(list.length?'one more model':'at least 2 models')+' to compare.</p>';return}
- h+='<div class="cscroll"><table class="ct"><thead><tr><td></td>'+list.map(p=>'<th scope="col" class="'+me(p)+'">'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+
+ h+='<div class="cscroll"><table class="ct"><thead><tr><td></td>'+list.map(p=>'<th scope="col" class="'+me(p)+'">'+(PH[p.name]?'<a href="'+photoLink(p)+'"><img class="thumb" src="'+esc(img(PH[p.name][0][0],200))+'" alt="" loading="lazy"></a>':'')+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+
   priceRow('Good price new','n',cheapN)+priceRow('Good price second hand','u',cheapU)+
   '<tr><th scope="row">Best for</th>'+list.map((p,i)=>cell(p,i,esc(p.note))).join('')+'</tr>'+
   '<tr><th scope="row"></th>'+list.map((p,i)=>cell(p,i,p!==cur?'<button type="button" class="see" data-i="'+P.indexOf(p)+'">See full details</button>':'<span class="small">Showing now</span>')).join('')+'</tr>'+
@@ -327,7 +343,8 @@ $('pf').addEventListener('submit',ev=>{ev.preventDefault();checked=parseFloat($(
 $('pp').addEventListener('input',()=>{checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 
 /* open mid-use */
-go('iPhone 18 Pro');
+let startQ='';try{startQ=new URLSearchParams(location.search).get('q')||''}catch(_){}
+go(startQ||'iPhone 18 Pro');
 if(cur){$('pp').value=Math.round(conv(cur.u,cur.cat)[1]*1.08);checked=+$('pp').value;drawMeter()}
 }
 </script>
