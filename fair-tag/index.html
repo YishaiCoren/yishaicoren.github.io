@@ -250,7 +250,7 @@ function render(){
   const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
   const nd=cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
   const pics=PH[cur.name]||[];
-  const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>Photos ('+pics.length+')</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
+  const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>'+(pics[0][3]?'Similar model':'Photos ('+pics.length+')')+'</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
   r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p></div></div>'+
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
    '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
