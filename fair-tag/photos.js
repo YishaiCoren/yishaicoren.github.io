@@ -1,6 +1,6 @@
 /* Fair Tag product photos.
    Free photos from Wikimedia Commons (commons.wikimedia.org).
-   Each photo: [file name on Commons, photographer, licence]
+   Each photo: [file name on Commons, photographer, licence, similar model shown (only when the photo is of a similar model)]
    Products without a free photo are left out. */
 window.FT_PHOTOS = {
 "iPhone Duo": [["Apple iPhone Duo.jpg","SimonWaldherr","CC BY 4.0"],["IPhone Duo 09.jpg","SimonWaldherr","CC BY 4.0"],["IPhone Duo 12.jpg","SimonWaldherr","CC BY 4.0"],["IPhone Duo taken using an iPhone Duo 02.jpg","Ahmad Ali Karim","CC0"]],
@@ -28,7 +28,13 @@ window.FT_PHOTOS = {
 "Galaxy Z Flip 8": [["Galaxy Z Flip8 - 2.jpg","Kyu3a","CC BY-SA 4.0"],["Galaxy Z Flip8 - 3.jpg","Kyu3a","CC BY-SA 4.0"],["Galaxy Z Flip8 - 1.jpg","Kyu3a","CC BY-SA 4.0"],["Galaxy Z Flip8 - 4.jpg","Kyu3a","CC BY-SA 4.0"]],
 "Galaxy Z Fold 7": [["Samsung Galaxy Z Fold 7 (cropped).jpg","Ivebeenhacked","CC BY-SA 4.0"],["Samsung Galaxy Z Fold 7 Unfolded.jpg","Matabalt","CC0"],["Samsung Galaxy Z Fold 7 - 2.jpg","Kyu3a","CC BY-SA 4.0"],["Samsung Galaxy Z Fold 7 - 3.jpg","Kyu3a","CC BY-SA 4.0"]],
 "Galaxy Z Flip 7": [["Samsung Galaxy Z Flip - 7.jpg","KKPCW","CC BY-SA 4.0"],["Samsung Galaxy Z Flip 7 Unfolded.jpg","Matabalt","CC0"],["Samsung Galaxy Z Flip 7 - 1.jpg","Kyu3a","CC BY-SA 4.0"],["Samsung Galaxy Z Flip 7 Unfolded (cropped).jpg","Matabalt","CC0"]],
+"Pixel 11 Pro XL": [["Google Pixel 9 Pro XL (back).jpg","D.328","CC BY-SA 4.0","Pixel 9 Pro XL"],["Pixel 9 Pro XL.jpg","Miyako Fujimiya","CC BY-SA 4.0","Pixel 9 Pro XL"]],
+"Pixel 11 Pro": [["Arrière du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Avant du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Arrière (sous emballage) du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"]],
+"Pixel 11": [["Arrière du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Avant du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Arrière (sous emballage) du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"]],
 "Pixel 10 Pro": [["Arrière du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0"],["Avant du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0"],["Arrière (sous emballage) du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0"]],
+"Pixel 10": [["Arrière du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Avant du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"],["Arrière (sous emballage) du Google Pixel 10 Pro pierre de lune de 256 Go.jpg","Fabe56","CC BY-SA 4.0","Pixel 10 Pro"]],
+"Pixel 10a": [["Pixel 8a.jpg","Miyako Fujimiya","CC BY 4.0","Pixel 8a"],["Rear view of Pixel 8a.jpg","Miyako Fujimiya","CC BY 4.0","Pixel 8a"]],
+"iPad (A16)": [["IPad (A16) backside.jpg","茅野ふたば","CC BY-SA 4.0"],["IPad (A16) backside (Pink).jpg","茅野ふたば","CC BY-SA 4.0"],["A16 iPad with Magic Keyboard on display.png","AzureSaturn","CC BY 4.0"],["IPad (A16) with Magic Keyboards.jpg","茅野ふたば","CC BY-SA 4.0"]],
 "iPad mini": [["IPad mini 7.jpg","茅野ふたば","CC BY-SA 4.0"],["IPad Mini.png","KK IN HK","CC BY-SA 4.0"],["IPad Mini 7 (November 1, 2024).jpg","メイド理世","CC BY-SA 4.0"]],
 "iPad Air 11\" (M4)": [["IPad Air 11-inch (M3) backside.jpg","茅野ふたば","CC BY-SA 4.0"],["IPad Air 11-inch (M2) back side (20250525 154602).jpg","茅野ふたば","CC BY-SA 4.0"],["IPad Air 11-inch (M2) front side (20250525 154539).jpg","茅野ふたば","CC BY-SA 4.0"],["IPad Air 11-inch (M3).jpg","茅野ふたば","CC BY-SA 4.0"]],
 "iPad Air 13\" (M4)": [["About iPad Air 13-inch (M2).jpg","メイド理世","CC BY-SA 4.0"]],
@@ -47,13 +53,21 @@ window.FT_PHOTOS = {
 "iMac 24\"": [["IMac M4 2024 2 (cropped).jpg","Seasider53","CC BY 4.0"],["IMac M4 2024.jpg","Seasider53","CC BY 4.0"],["IMac Apple silicon 2024-11-13 2.jpg","Yelderberry","CC BY-SA 4.0"]],
 "Apple Watch Series 12": [["AppleWatchSeries12.jpg","Piperpet","CC BY-SA 4.0"]],
 "Apple Watch Ultra 4": [["Apple Watch Ultra - 4.jpg","KKPCW (Kyu3)","CC BY-SA 4.0"],["Apple Watch Ultra - 2.jpg","KKPCW (Kyu3)","CC BY-SA 4.0"],["Apple Watch Ultra - 3.jpg","KKPCW (Kyu3)","CC BY-SA 4.0"]],
+"Apple Watch SE 3": [["AppleWatch Series 4 Nike 40mm.jpg","Dnkography","CC BY-SA 4.0","Apple Watch Series 4"]],
 "Apple Watch Series 11": [["Two Apple Watch Series 11 (cropped).png","极客湾Geekerwan","CC BY 3.0"]],
 "Apple Watch Ultra 3": [["Apple Watch Ultra - 3.jpg","KKPCW (Kyu3)","CC BY-SA 4.0"],["Apple Watch Ultra 3 Ti Ocean Band (2026) 10.jpg","Gpkp","CC BY-SA 4.0"],["Apple Watch Ultra 3 Ti Ocean Band (2026) 02.jpg","Gpkp","CC BY-SA 4.0"],["Apple Watch Ultra 3 Ti Ocean Band (2026) 09.jpg","Gpkp","CC BY-SA 4.0"]],
 "AirPods Pro 3": [["AirPods Pro 3 with case.jpg","Auggie G","CC BY 3.0"],["AirPods Pro 3 in weiß.jpg","Burkhard Mücke","CC BY-SA 4.0"],["2025-10-24 AirPods Pro 3 im Case.jpg","Burkhard Mücke","CC BY-SA 4.0"]],
 "AirPods Pro 2": [["AirPods Pro 2.jpg","aconcagua","CC BY-SA 4.0"],["2025-10-24 AirPods Pro 2 dunkelblau.jpg","Burkhard Mücke","CC BY-SA 4.0"],["AirPods Pro 2 in dunkelblauem Case.jpg","Burkhard Mücke","CC BY-SA 4.0"],["AirPods Pro 2 in dunkelblau.jpg","Burkhard Mücke","CC BY-SA 4.0"]],
+"AirPods 5": [["Airpods 4.jpg","AppleFans 1","CC0","AirPods 4"],["AirPods 4 ANC and case.jpg","SimplyPops","CC0","AirPods 4"]],
 "AirPods 4": [["Airpods 4.jpg","AppleFans 1","CC0"],["AirPods 4 ANC and case.jpg","SimplyPops","CC0"]],
 "AirPods Max 2": [["Apple AirPods Max 2.jpg","SimonWaldherr","CC BY-SA 4.0"],["Apple airpods max 2.jpg","Arne Müseler","CC BY-SA 3.0 de"],["AirPods Max 2 Midnight model.jpg","Kyu3a","CC BY-SA 4.0"]],
+"Sony WH-1000XM6": [["Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg","www.digitalpush.net","CC BY 4.0","Sony WH-1000XM3 (older model)"],["Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg","www.digitalpush.net","CC BY 4.0","Sony WH-1000XM3 (older model)"]],
+"Sony WH-1000XM5": [["Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg","www.digitalpush.net","CC BY 4.0","Sony WH-1000XM3 (older model)"],["Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.4.jpg","www.digitalpush.net","CC BY 4.0","Sony WH-1000XM3 (older model)"]],
+"Bose QuietComfort Ultra Headphones": [["Bose QuietComfort 35 II Wireless Headphones.jpg","Carsonjp21","CC BY-SA 4.0","Bose QuietComfort 35 II"]],
 "Bose QuietComfort Ultra Earbuds": [["Bose QuietComfort Ultra Earbuds - 2.jpg","Kyu3","CC BY-SA 4.0"],["Bose QuietComfort Ultra Earbuds - 4.jpg","Kyu3","CC BY-SA 4.0"],["Bose QuietComfort Ultra Earbuds - 3.jpg","Kyu3","CC BY-SA 4.0"],["Bose QuietComfort Ultra Earbuds - 1.jpg","Kyu3","CC BY-SA 4.0"]],
+"Galaxy Buds4 Pro": [["SAMSUNG Galaxy S26 Ultra & SAMSUNG Galaxy Buds4 Pro.jpg","Dinkun Chen","CC BY-SA 4.0"]],
+"Galaxy Buds4": [["20260227 삼성 갤럭시 버즈4.jpg","Striker9498","CC0"]],
+"Beats Studio Pro": [["Beats Studio by Dr. Dre (6240025176).jpg","bfishadow","CC BY 2.0","Beats Studio (older model)"]],
 "PlayStation 5 Pro": [["PlayStation 5 Pro no disc drive.jpg","BeatEmUps","CC BY 3.0"],["Video über die PS5 Pro (BeatEmUps) (2160p 60fps VP9-128kbit AAC)-00.02.23.200.png","BeatEmUps","CC BY 3.0"]],
 "PlayStation 5": [["PlayStation 5 and DualSense with transparent background.png","Osh33m, retouched by Soberian","CC BY-SA 4.0"],["Black and white Playstation 5 base edition with controller.png","Howardcorn33","CC0"],["PlayStation 5 and DualSense.jpg","Osh33m","CC BY-SA 4.0"]],
 "PlayStation 5 Digital": [["PS5DigitalEdition.png","Wfrmsf","CC BY-SA 4.0"],["PS5Digitalprerefined.jpg","Wfrmsf","CC BY-SA 4.0"]],
@@ -66,13 +80,18 @@ window.FT_PHOTOS = {
 "ROG Xbox Ally": [["ROG xbox ally.jpg","KK PANG","Public domain"],["ROG Xbox Ally.jpg","XBOX 360 ONE","Public domain"],["ROG Xbox Ally.png","XBOX 360 ONE","Public domain"]],
 "Meta Quest 3": [["Meta Quest 3 front View.jpg","Roy.wonder.cohen","CC BY-SA 4.0"],["Meta Quest 3 - 3.jpg","Kyu3a","CC BY-SA 4.0"],["Meta Quest 3 display unit.jpg","IHazACatNamedMax","CC BY-SA 4.0"],["Meta Quest 3 Top View.jpg","Roy.wonder.cohen","CC BY-SA 4.0"]],
 "Meta Quest 3S": [["Meta Quest 3S right side.jpg","Jakub T. Jankiewicz","CC BY-SA 4.0"],["Meta Quest 3S left side.jpg","Jakub T. Jankiewicz","CC BY-SA 4.0"],["Meta Quest 3s with controllers.jpg","Loafhouse","CC BY 4.0"],["Meta Quest 3S Display Unit.jpg","WiiBoi","CC BY 4.0"]],
+"GoPro HERO13 Black": [["GoPro Hero 13 Black in Polar White.png","Danila.Kozlovskiy","CC BY-SA 4.0"],["GoPro Hero 8 Black and Hero 11 Black.JPG","Benlisquare","CC BY-SA 4.0","GoPro HERO8 and HERO11 Black"]],
 "Sony A7 IV": [["Sony Alpha 7 Mark IV.jpg","Macflies","CC BY-SA 4.0"],["Sony A7 IV (ILCE-7M4) - by Henry Söderlund (51739988735).jpg","Henry Söderlund","CC BY 2.0"],["Sony.alpha.7IV.G-Master.24-105mm.DSC00141.jpg","Bautsch","CC0"],["Sony Alpha 7 IV Memory Card Slots.jpg","Macflies","CC BY-SA 4.0"]],
+"Dyson V15 Detect": [["Dyson Cyclone V10 Absolute cordless stick vacuum.jpg","MattClayt","CC BY-SA 4.0","Dyson Cyclone V10"]],
 "Dyson V8": [["Dyson V8 handstick vacuum.jpg","Your Best Digs","CC BY 2.0"]],
 "Dyson Supersonic": [["Dyson Supersonic Hair Dryer 1 2017-01-28.jpg","FASTILY","CC BY-SA 4.0"],["Dyson Supersonic Hair Dryer 3 2017-01-28.jpg","FASTILY","CC BY-SA 4.0"],["Dyson Supersonic Hair Dryer 2 2017-01-28.jpg","FASTILY","CC BY-SA 4.0"],["Dyson Supersonic Hair Dryer 4 2017-01-28.jpg","FASTILY","CC BY-SA 4.0"]],
+"Nespresso Vertuo Next": [["Nespresso Vertuo Pop.jpg","Tifa Zabat","CC BY-SA 4.0","Nespresso Vertuo Pop"]],
 "KitchenAid Artisan Stand Mixer": [["Red KitchenAid Artisan.jpg","BenFrantzDale","CC BY-SA 2.0"],["Black KitchenAid Mixer.jpg","Warren Layton","CC BY-SA 2.0"],["Orange KitchenAid.jpg","Holly Lawrence","CC BY-SA 2.0"],["Green Apple KitchenAid.jpg","Amy","CC BY-SA 2.0"]],
 "Vitamix 5200": [["Vitamix 5200 Classic Blender.jpg","Anna Powell","CC BY-SA 4.0"],["Vitamix 5200 Blender (49754407872).jpg","Anna Powell","CC BY 2.0"],["Vitamix 5200 Blender.jpg","kirybabe","CC BY 2.0"]],
+"Ninja Air Fryer (4 qt)": [["Ninja Foodi MAX Health Grill & Air Fryer AG551EU.jpg","בר","CC BY-SA 4.0","Ninja Foodi Grill & Air Fryer"]],
 "Instant Pot Duo (6 qt)": [["Instant Pot (49907000991).jpg","Ajay Suresh","CC BY 2.0"]],
 "Apple TV 4K": [["Apple TV 4K (3rd Generation, 2022) with Siri Remote.jpg","Dillan Payne","CC BY-SA 4.0"],["Apple TV 4K 3gen 64gb.png","Davidbspalding","CC BY-SA 4.0"],["Apple TV 4K and Siri Remote.jpg","AzureSaturn","CC0"]],
 "HomePod mini": [["Apple HomePod mini.jpg","Arne Müseler","CC BY-SA 3.0 de"],["HomePod mini 2024.jpg","Seasider53","CC BY 4.0"],["HomePod mini.jpeg","aconcagua","CC BY-SA 4.0"],["Homepod Mini - 2.jpg","KKPCW","CC BY-SA 4.0"]],
+"Echo Dot": [["Amazon Echo Dot 5th Generation With Clock.jpg","TaurusEmerald","CC BY-SA 4.0"],["The black Amazon Echo Dot (fifth generation) on wooden table.jpg","Radom1967","CC BY-SA 4.0"]],
 "AirTag 4-pack": [["Airtag - 7.jpg","KKPCW","CC BY-SA 4.0"],["Airtag - 5.jpg","KKPCW","CC BY-SA 4.0"],["Airtag - 8.jpg","KKPCW","CC BY-SA 4.0"],["Apple AirTags einrichten.jpg","Swisshashtag","CC BY-SA 4.0"]]
 };
