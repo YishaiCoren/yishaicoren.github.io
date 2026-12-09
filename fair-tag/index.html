@@ -239,8 +239,9 @@ function render(){
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
    '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
    '<div class="cmp" id="cmpBox"></div>';
-  opts=siblings(cur,s.more);
-  if(cmpFor!==cur){cmpFor=cur;cmp=opts.slice(0,1)}
+  const sib=siblings(cur,s.more);
+  opts=sib.length?[cur,...sib]:[];
+  if(cmpFor!==cur){cmpFor=cur;cmp=opts.slice(0,2)}
   cmp=cmp.filter(p=>opts.includes(p));
   renderCmp();
   chk.hidden=false;drawMeter();
@@ -269,23 +270,25 @@ function renderCmp(){
  const box=$('cmpBox');if(!box)return;
  if(!opts.length){box.hidden=true;return}
  box.hidden=false;
- const list=[cur,...cmp];
+ const list=cmp.includes(cur)?[cur,...cmp.filter(p=>p!==cur)]:cmp.slice();
  const rng=(p,k)=>conv(p[k],p.cat);
  const mid=(p,k)=>{const r=rng(p,k);return (r[0]+r[1])/2};
  const low=k=>list.reduce((a,b)=>mid(b,k)<mid(a,k)?b:a);
- const cheapN=low('n'),cheapU=low('u');
- const cell=(p,i,html)=>'<td class="'+(i?'':'me')+'">'+html+'</td>';
- const priceRow=(label,k,cheap)=>'<tr><th scope="row">'+label+'</th>'+list.map((p,i)=>{const r=rng(p,k);return cell(p,i,'<span class="pr">'+money(r[0])+' – '+money(r[1])+'</span>'+(list.length>1&&p===cheap?'<span class="best">Cheapest</span>':''))}).join('')+'</tr>';
- let h='<h3>Compare with other models</h3><p class="small" style="margin:0">Pick up to 3 models to see them side by side with '+esc(cur.name)+'.</p>'+
-  '<div class="picks">'+opts.map(p=>'<button type="button" class="pill" data-c="'+P.indexOf(p)+'" aria-pressed="'+cmp.includes(p)+'">'+esc(p.name)+'</button>').join('')+'</div>';
- if(!cmp.length){box.innerHTML=h+'<p class="small">Tap a model above to compare it.</p>';return}
- h+='<div class="cscroll"><table class="ct"><thead><tr><td></td>'+list.map((p,i)=>'<th scope="col" class="'+(i?'':'me')+'">'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+
+ const cheapN=list.length?low('n'):null,cheapU=list.length?low('u'):null;
+ const me=p=>p===cur?'me':'';
+ const cell=(p,i,html)=>'<td class="'+me(p)+'">'+html+'</td>';
+ const priceRow=(label,k,cheap)=>'<tr><th scope="row">'+label+'</th>'+list.map((p,i)=>{const r=rng(p,k);return cell(p,i,'<span class="pr">'+money(r[0])+' – '+money(r[1])+'</span>'+(p===cheap?'<span class="best">Cheapest</span>':''))}).join('')+'</tr>';
+ let h='<h3>Compare models</h3><p class="small" style="margin:0">Pick 2 to 4 models to see them side by side. You can leave out '+esc(cur.name)+' if you want to compare other models.</p>'+
+  '<div class="picks">'+opts.map(p=>'<button type="button" class="pill" data-c="'+P.indexOf(p)+'" aria-pressed="'+cmp.includes(p)+'">'+esc(p.name)+(p===cur?' (this one)':'')+'</button>').join('')+'</div>';
+ if(list.length<2){box.innerHTML=h+'<p class="small">Pick '+(list.length?'one more model':'at least 2 models')+' to compare.</p>';return}
+ h+='<div class="cscroll"><table class="ct"><thead><tr><td></td>'+list.map(p=>'<th scope="col" class="'+me(p)+'">'+esc(p.name)+'</th>').join('')+'</tr></thead><tbody>'+
   priceRow('Good price new','n',cheapN)+priceRow('Good price second hand','u',cheapU)+
   '<tr><th scope="row">Best for</th>'+list.map((p,i)=>cell(p,i,esc(p.note))).join('')+'</tr>'+
-  '<tr><th scope="row"></th>'+list.map((p,i)=>cell(p,i,i?'<button type="button" class="see" data-i="'+P.indexOf(p)+'">See full details</button>':'<span class="small">Showing now</span>')).join('')+'</tr>'+
+  '<tr><th scope="row"></th>'+list.map((p,i)=>cell(p,i,p!==cur?'<button type="button" class="see" data-i="'+P.indexOf(p)+'">See full details</button>':'<span class="small">Showing now</span>')).join('')+'</tr>'+
   '</tbody></table></div>';
- const diff=(o,k)=>{const d=mid(o,k)-mid(cur,k);return Math.abs(d)<1?'the same':'about '+money(rnd(Math.abs(d)))+(d>0?' more':' less')};
- h+='<div class="csum">'+cmp.map(o=>'<p><strong>'+esc(o.name)+'</strong> costs '+diff(o,'n')+' than '+esc(cur.name)+' new, and '+diff(o,'u')+' second hand.</p>').join('')+'</div>';
+ const base=cheapN;
+ const diff=(o,k)=>{const d=mid(o,k)-mid(base,k);return Math.abs(d)<1?'the same':'about '+money(rnd(Math.abs(d)))+(d>0?' more':' less')};
+ h+='<div class="csum">'+list.filter(o=>o!==base).map(o=>'<p><strong>'+esc(o.name)+'</strong> costs '+diff(o,'n')+' than '+esc(base.name)+' new, and '+diff(o,'u')+' second hand.</p>').join('')+'</div>';
  box.innerHTML=h;
 }
 
@@ -312,7 +315,7 @@ function drawMeter(){
 function go(q){query=q.trim();if(!query)return;checked=0;$('pp').value='';render();$('q').value=cur?cur.name:query}
 function pick(ev){
  const c=ev.target.closest('button[data-c]');
- if(c){const p=P[+c.dataset.c];if(cmp.includes(p))cmp=cmp.filter(x=>x!==p);else{if(cmp.length>=3)cmp.shift();cmp.push(p)}renderCmp();return}
+ if(c){const p=P[+c.dataset.c];if(cmp.includes(p))cmp=cmp.filter(x=>x!==p);else{if(cmp.length>=4)cmp.shift();cmp.push(p)}renderCmp();return}
  const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
