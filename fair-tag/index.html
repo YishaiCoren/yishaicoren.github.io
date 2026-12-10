@@ -200,20 +200,26 @@ const PH=window.FT_PHOTOS||{};
 const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
 const photoLink=p=>'photos.html?p='+encodeURIComponent(p.name);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
-const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d'),note:r[8]||''};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
-const CATS={phone:'Phones',tablet:'Tablets and e-readers',laptop:'Laptops and computers',watch:'Smartwatches',audio:'Headphones and earbuds',console:'Game consoles and VR',camera:'Cameras',home:'Home and kitchen'};
-const POPULAR=['iPhone 18 Pro','Galaxy S26 Ultra','AirPods Pro 3','PlayStation 5','MacBook Air 13" (M5)','Nintendo Switch 2','Dyson V15 Detect'];
+const P=D.items.map(r=>{const p={name:r[0],cat:r[1],n:[r[3],r[4]],u:[r[5],r[6]],apple:r[7].includes('a'),old:r[7].includes('d'),note:r[8]||'',loc:r[9]||null};p.words=norm(r[0]+' '+r[2]).split(' ');p.len=norm(r[0]).split(' ').length;return p});
+const CATS={phone:'Phones',tablet:'Tablets and e-readers',laptop:'Laptops and computers',watch:'Smartwatches',audio:'Headphones and earbuds',car:'Cars',console:'Game consoles and VR',camera:'Cameras',home:'Home and kitchen'};
+const POPULAR=['iPhone 18 Pro','Galaxy S26 Ultra','AirPods Pro 3','PlayStation 5','MacBook Air 13" (M5)','Nintendo Switch 2','Toyota Corolla','Dyson V15 Detect'];
 const e=encodeURIComponent;
 const C={
  us:{sym:'$',loc:'en-US',place:'the USA',f:{},fd:1,
   newS:[{n:'Amazon',u:q=>'https://www.amazon.com/s?k='+e(q)},{n:'Best Buy',u:q=>'https://www.bestbuy.com/site/searchpage.jsp?st='+e(q)},{n:'Walmart',u:q=>'https://www.walmart.com/search?q='+e(q)},{n:'Apple.com',apple:1,u:q=>'https://www.apple.com/us/search/'+e(q)}],
-  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Swappa',phone:1,u:q=>'https://swappa.com/search?q='+e(q)}]},
+  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Swappa',phone:1,u:q=>'https://swappa.com/search?q='+e(q)}],
+  carNew:[{n:'Cars.com (new)',u:q=>'https://www.cars.com/shopping/results/?stock_type=new&keyword='+e(q)},{n:'Autotrader (new)',u:q=>'https://www.autotrader.com/cars-for-sale/new-cars?keywordPhrases='+e(q)}],
+  carUsed:[{n:'Cars.com (used)',u:q=>'https://www.cars.com/shopping/results/?stock_type=used&keyword='+e(q)},{n:'Autotrader (used)',u:q=>'https://www.autotrader.com/cars-for-sale/used-cars?keywordPhrases='+e(q)},{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/category/vehicles?query='+e(q)}]},
  il:{sym:'₪',loc:'he-IL',place:'Israel',f:{phone:4.4,tablet:4.4,laptop:4.4},fd:4.3,
   newS:[{n:'Zap (compares shops)',u:q=>'https://www.zap.co.il/search.aspx?keyword='+e(q)},{n:'Apple Israel',apple:1,u:q=>'https://www.apple.com/il/search/'+e(q)},{n:'Amazon (ships to Israel)',u:q=>'https://www.amazon.com/s?k='+e(q)}],
-  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'Yad2',u:q=>'https://www.yad2.co.il/products/all?text='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)}]},
+  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'Yad2',u:q=>'https://www.yad2.co.il/products/all?text='+e(q)},{n:'eBay (used)',u:q=>'https://www.ebay.com/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)}],
+  carNew:[{n:'Official price list (Cartube)',u:q=>'https://www.cartube.co.il/%D7%9E%D7%97%D7%99%D7%A8%D7%95%D7%9F-%D7%A8%D7%9B%D7%91-%D7%97%D7%93%D7%A9'},{n:'Search dealers on Google',u:q=>'https://www.google.com/search?q='+e(q+' מחיר רכב חדש')}],
+  carUsed:[{n:'Yad2 cars',u:q=>'https://www.yad2.co.il/vehicles/cars?text='+e(q)},{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/category/vehicles?query='+e(q)}]},
  uk:{sym:'£',loc:'en-GB',place:'the UK',f:{phone:1,tablet:1,laptop:1},fd:0.9,
   newS:[{n:'Amazon UK',u:q=>'https://www.amazon.co.uk/s?k='+e(q)},{n:'Argos',u:q=>'https://www.argos.co.uk/search/'+e(q)+'/'},{n:'Apple UK',apple:1,u:q=>'https://www.apple.com/uk/search/'+e(q)}],
-  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay UK (used)',u:q=>'https://www.ebay.co.uk/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Gumtree',u:q=>'https://www.gumtree.com/search?q='+e(q)}]}
+  usedS:[{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/search/?query='+e(q)},{n:'eBay UK (used)',u:q=>'https://www.ebay.co.uk/sch/i.html?LH_ItemCondition=3000&_nkw='+e(q)},{n:'Gumtree',u:q=>'https://www.gumtree.com/search?q='+e(q)}],
+  carNew:[{n:'Auto Trader UK (new)',u:q=>'https://www.autotrader.co.uk/car-search?condition=New&keywords='+e(q)},{n:'Carwow',u:q=>'https://www.carwow.co.uk/search?q='+e(q)}],
+  carUsed:[{n:'Auto Trader UK (used)',u:q=>'https://www.autotrader.co.uk/car-search?condition=Used&keywords='+e(q)},{n:'Gumtree cars',u:q=>'https://www.gumtree.com/search?search_category=cars&q='+e(q)},{n:'Facebook Marketplace',u:q=>'https://www.facebook.com/marketplace/category/vehicles?query='+e(q)}]}
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -224,6 +230,8 @@ $('cty').value=cty;
 
 const money=v=>C[cty].sym+Math.round(v).toLocaleString(C[cty].loc);
 const conv=(r,cat)=>{const c=C[cty],f=c.f[cat]||c.fd;return r.map(v=>rnd(v*f))};
+const has=p=>!p.loc||!!p.loc[cty];
+const pr=(p,k)=>{if(p.loc){const a=p.loc[cty];if(!a)return null;return k==='n'?[a[0],a[1]]:[a[2],a[3]]}return conv(p[k],p.cat)};
 const idx=name=>P.findIndex(p=>p.name===name);
 const btn=(p,cls)=>'<button type="button" class="'+cls+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</button>';
 
@@ -231,7 +239,7 @@ $('sugg').innerHTML=P.map(p=>'<option value="'+esc(p.name)+'">').join('');
 $('chips').innerHTML=POPULAR.map(n=>P[idx(n)]).filter(Boolean).map(p=>btn(p,'')).join('');
 $('browseT').textContent='Browse all '+P.length+' products we have prices for';
 $('browseL').innerHTML=Object.keys(CATS).map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>btn(p,'pill')).join('')+'</div>':''}).join('');
-$('upd').textContent='Prices are estimates of typical prices as of '+D.updated+', based on official prices and common shop deals. Used prices are for items in good condition. Prices for Israel and the UK are worked out from US prices with typical local mark-ups, so it is worth checking local shops too.';
+$('upd').textContent='Prices are estimates of typical prices as of '+D.updated+', based on official prices and common shop deals. Used prices are for items in good condition. Prices for Israel and the UK are worked out from US prices with typical local mark-ups, so it is worth checking local shops too. Car prices are checked separately for each country.';
 
 function search(q){
  const t=norm(q).split(' ').filter(Boolean);if(!t.length)return {best:null,more:[],near:[]};
@@ -246,16 +254,20 @@ function search(q){
 function render(){
  const c=C[cty],r=$('res'),chk=$('chk');
  const s=search(query);cur=s.best;
- if(cur){
-  const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
-  const nd=cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
+ if(cur&&!has(cur)){
+  const where=Object.keys(cur.loc).map(k=>C[k].place).join(' and ');
+  r.innerHTML='<div class="hero"><div><h2>'+esc(cur.name)+'</h2><p class="sub">'+esc(cur.note)+'</p></div></div><div class="miss"><h2 style="font-size:22px">We don\'t have checked prices for this car in '+c.place+' yet</h2><p class="sub" style="margin:8px 0 0">We have prices for it in '+esc(where)+'. Switch the country at the top to see them, or use the links below to compare local prices.</p></div>';
+  chk.hidden=true;$('tip').hidden=false;$('tip').textContent='Tip: '+D.tips.car;
+ }else if(cur){
+  const n=pr(cur,'n'),u=pr(cur,'u');
+  const nd=cur.cat==='car'?'A fair price for a new one, from the basic version up to a mid-range version.':cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
   const pics=PH[cur.name]||[];
   const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>'+(pics[0][3]?'Similar model':'Photos ('+pics.length+')')+'</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
   r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p></div></div>'+
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
-   '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">Pay closer to '+money(u[0])+' if there are scratches or no box.</div></div></div>'+
+   '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">'+(cur.cat==='car'?'For a car about 3 years old with normal mileage. Pay less for high mileage or any accident history.':'Pay closer to '+money(u[0])+' if there are scratches or no box.')+'</div></div></div>'+
    '<div class="cmp" id="cmpBox"></div>';
-  const sib=siblings(cur,s.more);
+  const sib=siblings(cur,s.more).filter(has);
   opts=sib.length?[cur,...sib]:[];
   if(cmpFor!==cur){cmpFor=cur;cmp=opts.slice(0,2)}
   cmp=cmp.filter(p=>opts.includes(p));
@@ -271,8 +283,9 @@ function render(){
  const isApple=cur?cur.apple:/apple|iphone|ipad|mac|airpods/i.test(query);
  const isPhone=cur?cur.cat==='phone':/phone|galaxy|pixel/i.test(query);
  const li=s=>'<li><a href="'+esc(s.u(q))+'" target="_blank" rel="noopener">'+esc(s.n)+'<span>Search ↗</span></a></li>';
- $('newL').innerHTML=c.newS.filter(s=>!s.apple||isApple).map(li).join('');
- $('usedL').innerHTML=c.usedS.filter(s=>!s.phone||isPhone).map(li).join('');
+ const isCar=cur?cur.cat==='car':/\bcar\b/i.test(query);
+ $('newL').innerHTML=(isCar?c.carNew:c.newS.filter(s=>!s.apple||isApple)).map(li).join('');
+ $('usedL').innerHTML=(isCar?c.carUsed:c.usedS.filter(s=>!s.phone||isPhone)).map(li).join('');
 }
 
 function siblings(p,more){
@@ -287,7 +300,7 @@ function renderCmp(){
  if(!opts.length){box.hidden=true;return}
  box.hidden=false;
  const list=cmp.includes(cur)?[cur,...cmp.filter(p=>p!==cur)]:cmp.slice();
- const rng=(p,k)=>conv(p[k],p.cat);
+ const rng=(p,k)=>pr(p,k);
  const mid=(p,k)=>{const r=rng(p,k);return (r[0]+r[1])/2};
  const low=k=>list.reduce((a,b)=>mid(b,k)<mid(a,k)?b:a);
  const cheapN=list.length?low('n'):null,cheapU=list.length?low('u'):null;
@@ -309,7 +322,7 @@ function renderCmp(){
 }
 
 function drawMeter(){
- const n=conv(cur.n,cur.cat),u=conv(cur.u,cur.cat);
+ const n=pr(cur,'n'),u=pr(cur,'u');
  const lo0=u[0]*0.6,hi0=n[1]*1.25,raw=(hi0-lo0)/5,mag=10**Math.floor(Math.log10(raw));
  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw);
  const lo=Math.max(0,Math.floor(lo0/step)*step),hi=Math.ceil(hi0/step)*step;
@@ -345,7 +358,7 @@ $('pp').addEventListener('input',()=>{checked=parseFloat($('pp').value)||0;cur&&
 /* open mid-use */
 let startQ='';try{startQ=new URLSearchParams(location.search).get('q')||''}catch(_){}
 go(startQ||'iPhone 18 Pro');
-if(cur){$('pp').value=Math.round(conv(cur.u,cur.cat)[1]*1.08);checked=+$('pp').value;drawMeter()}
+if(cur&&has(cur)){$('pp').value=Math.round(pr(cur,'u')[1]*1.08);checked=+$('pp').value;drawMeter()}
 }
 </script>
 </body>
