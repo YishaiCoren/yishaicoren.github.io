@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fair Tag</title>
+<title>Fair Tag – fair new & used prices, plus expert reviews</title>
+<meta name="description" content="Search a phone, laptop, console, appliance or car and see a fair price to pay new and second hand in the US, Israel and the UK, check a price you were offered, and read what expert reviewers say.">
+<link rel="canonical" href="https://yishaicoren.github.io/fair-tag/">
 <meta name="claude:search" content="A price-finder website. You search for a product such as a phone, laptop, console or appliance, pick a country, and see a fair price range for buying it new and second hand, check whether a price you saw is a good deal on a price ruler, compare models side by side, and get links to shops and marketplaces. Bold cobalt header with a big search box, price-tag style result cards and a browsable product list. Similar to a price comparison or deal-checker site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -25,6 +27,7 @@ button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--tag);outline-offset:2px}
 .pill{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;text-align:start}
 .pill:hover{border-color:var(--new)}
+a.pill{text-decoration:none;display:inline-flex;align-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -109,6 +112,18 @@ button,input,select{font:inherit;font-size:16px}
 .csum{margin:16px 0 0;max-width:70ch}
 .csum p{margin:0 0 6px}
 @media(max-width:600px){.tags{grid-template-columns:minmax(0,1fr)}}
+.revs{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
+.rtop{display:flex;gap:16px;align-items:center;margin-bottom:16px}.rtop h3{font-size:24px}.rtop .sub{margin:4px 0 0}
+.rbadge{width:76px;height:76px;flex:none;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:32px}
+.rbadge small{font-size:15px}.rbadge.good{background:var(--good)}.rbadge.ok{background:var(--warn)}.rbadge.bad{background:light-dark(#b3261e,#ff8a80)}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rvc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.rvc .rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rvc .rs{font-size:13px;font-weight:800;border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.rvc .rs.p{color:var(--good)}.rvc .rs.m{color:var(--warn)}.rvc .rs.n{color:light-dark(#b3261e,#ff8a80)}
+.rvc p{margin:0;flex:1}.rvc a{font-size:14px;font-weight:700;color:var(--new)}
+.rmore{margin-top:12px}.rmore summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.revs .small{margin-top:12px}
 </style>
 <main>
 <section class="band res" aria-live="polite">
@@ -202,10 +217,14 @@ footer p{max-width:70ch;margin:0 0 8px}
 
 <script src="prices.js"></script>
 <script src="photos.js"></script>
+<script src="reviews.js"></script>
 <script>
 {
 const D=window.FT_DATA||{items:[],tips:{},updated:''};
 const PH=window.FT_PHOTOS||{};
+const RV=window.FT_REVIEWS||{};
+const slug=n=>n.toLowerCase().replace(/"/g,'-inch').replace(/\+/g,'-plus').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pageLink=p=>'p/'+slug(p.name)+'.html';
 const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
 const photoLink=p=>'photos.html?p='+encodeURIComponent(p.name);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
@@ -258,7 +277,7 @@ $('cats').innerHTML=GROUPS.map(g=>'<button type="button" role="tab" data-g="'+g[
 $('cats').addEventListener('click',ev=>{const b=ev.target.closest('button[data-g]');if(b)showGroup(b.dataset.g)});
 showGroup('popular');
 $('browseT').textContent='Browse all '+P.length+' products we have prices for';
-$('browseL').innerHTML=GROUPS.filter(g=>g[2]).map(g=>'<h2 class="grp">'+g[1]+'</h2>'+g[2].map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>btn(p,'pill')).join('')+'</div>':''}).join('')).join('');
+$('browseL').innerHTML=GROUPS.filter(g=>g[2]).map(g=>'<h2 class="grp">'+g[1]+'</h2>'+g[2].map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>'<a class="pill" href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+(RV[p.name]?' ★':'')+'</a>').join('')+'</div>':''}).join('')).join('');
 $('upd').textContent='Prices are estimates of typical prices as of '+D.updated+', based on official prices and common shop deals. Used prices are for items in good condition. Prices for Israel and the UK are worked out from US prices with typical local mark-ups, so it is worth checking local shops too. Car prices are checked separately for each country.';
 
 function search(q){
@@ -283,10 +302,10 @@ function render(){
   const nd=cur.cat==='car'?'A fair price for a new one, from the basic version up to a mid-range version.':cur.old?'No longer sold new by the maker. If you find one new, this is a fair price.':'Under '+money(n[0])+' is a great deal from a trusted shop.';
   const pics=PH[cur.name]||[];
   const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>'+(pics[0][3]?'Similar model':'Photos ('+pics.length+')')+'</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
-  r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p></div></div>'+
+  r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'. <a href="'+pageLink(cur)+'">Full page: all countries'+(RV[cur.name]?' and reviews':'')+' →</a></p></div></div>'+
    '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v'+lng(n)+'">'+rh(n)+'</div><div class="d">'+nd+'</div></div>'+
    '<div class="tagc"><div class="k">Good price second hand</div><div class="v'+lng(u)+'">'+rh(u)+'</div><div class="d">'+(cur.cat==='car'?'For a car about 3 years old with normal mileage. Pay less for high mileage or any accident history.':'Pay closer to '+money(u[0])+' if there are scratches or no box.')+'</div></div></div>'+
-   '<div class="cmp" id="cmpBox"></div>';
+   revHtml(cur)+'<div class="cmp" id="cmpBox"></div>';
   const sib=siblings(cur,s.more).filter(has);
   opts=sib.length?[cur,...sib]:[];
   if(cmpFor!==cur){cmpFor=cur;cmp=opts.slice(0,2)}
@@ -306,6 +325,17 @@ function render(){
  const isCar=cur?cur.cat==='car':/\bcar\b/i.test(query);
  $('newL').innerHTML=(isCar?c.carNew:c.newS.filter(s=>!s.apple||isApple)).map(li).join('');
  $('usedL').innerHTML=(isCar?c.carUsed:c.usedS.filter(s=>!s.phone||isPhone)).map(li).join('');
+}
+
+function revHtml(p){
+ const l=RV[p.name];if(!l||!l.length)return '';
+ const sc=l.filter(r=>r[2]!=null).map(r=>r[2]),pos=l.filter(r=>r[5]==='p').length;
+ const avg=sc.length>=3?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null,pct=Math.round(pos/l.length*100);
+ const v=avg!=null?avg:pct,tone=v>=75?'good':v>=50?'ok':'bad';
+ const card=r=>'<article class="rvc"><div class="rh"><b>'+esc(r[0])+'</b><span class="rs '+r[5]+'">'+esc(r[3])+'</span></div><p>'+esc(r[4])+'</p><a href="'+esc(r[1])+'" target="_blank" rel="nofollow noopener">Read on '+esc(r[0])+' ↗</a></article>';
+ return '<div class="revs"><div class="rtop"><div class="rbadge '+tone+'">'+(avg!=null?avg:pct+'<small>%</small>')+'</div><div><h3>What critics say</h3><p class="sub">'+(avg!=null?'Critic score '+avg+'/100 from '+sc.length+' scored reviews. ':'')+pos+' of '+l.length+' critics are positive.</p></div></div>'+
+  '<div class="rgrid">'+l.slice(0,3).map(card).join('')+'</div>'+(l.length>3?'<details class="rmore"><summary>Show all '+l.length+' reviews</summary><div class="rgrid">'+l.slice(3).map(card).join('')+'</div></details>':'')+
+  '<p class="small">Summaries written by Fair Tag in our own words; scores belong to each site. Gathered '+esc(window.FT_REVIEWS_DATE||'')+'.</p></div>';
 }
 
 function siblings(p,more){
@@ -365,7 +395,7 @@ function go(q){query=q.trim();if(!query)return;checked=0;$('pp').value='';render
 function pick(ev){
  const c=ev.target.closest('button[data-c]');
  if(c){const p=P[+c.dataset.c];if(cmp.includes(p))cmp=cmp.filter(x=>x!==p);else{if(cmp.length>=4)cmp.shift();cmp.push(p)}renderCmp();return}
- const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
+ const b=ev.target.closest('[data-i]');if(!b)return;ev.preventDefault();go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
 $('chips').addEventListener('click',ev=>{if(ev.target.closest('button[data-more]')){const d=$('browse');d.open=true;d.scrollIntoView({behavior:'smooth'});return}const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
