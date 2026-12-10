@@ -40,10 +40,14 @@ button,input,select{font:inherit;font-size:16px}
 .search input{border:0;padding:12px 14px;color:#14161a;background:transparent;min-height:48px;outline:none}
 .search select{border:0;border-left:1px solid #e3e5ea;padding:0 10px;color:#14161a;background:#fff;min-height:48px;cursor:pointer}
 .search button{border:0;background:var(--tag);color:var(--tagInk);font-weight:800;padding:0 22px;border-radius:10px;min-height:48px;cursor:pointer}
+.cats{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:22px}
+.cats button{background:transparent;color:#fff;border:0;border-bottom:3px solid transparent;font-weight:800;font-size:17px;padding:6px 2px;min-height:44px;cursor:pointer;opacity:.75}
+.cats button[aria-selected=true]{border-bottom-color:var(--tag);opacity:1}
+.cats button:hover{opacity:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chips button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
 .chips button:hover{background:rgba(255,255,255,.25)}
-@media(max-width:600px){.search{grid-template-columns:minmax(0,1fr) auto}.search input{grid-column:1/-1}.search select{border-left:0;border-top:1px solid #e3e5ea}}
+@media(max-width:600px){.cats{gap:2px 12px}.cats button{font-size:15px}.search{grid-template-columns:minmax(0,1fr) auto}.search input{grid-column:1/-1}.search select{border-left:0;border-top:1px solid #e3e5ea}}
 </style>
 <header class="band top">
  <div class="wrap">
@@ -56,6 +60,7 @@ button,input,select{font:inherit;font-size:16px}
    <select id="cty" aria-label="Country"><option value="us">🇺🇸 USA ($)</option><option value="il">🇮🇱 Israel (₪)</option><option value="uk">🇬🇧 UK (£)</option></select>
    <button type="submit">Search</button>
   </form>
+  <div class="cats" id="cats" role="tablist" aria-label="Categories"></div>
   <div class="chips" id="chips" aria-label="Popular searches"></div>
  </div>
 </header>
@@ -68,7 +73,9 @@ button,input,select{font:inherit;font-size:16px}
 .tagc::before{content:"";position:absolute;left:16px;top:26px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
 .tagc.n{background:var(--tag);color:var(--tagInk);border-color:var(--tag)}
 .tagc .k{font-weight:700;font-size:13px;letter-spacing:.01em}
-.tagc .v{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;white-space:nowrap;margin:6px 0}
+.tagc .v{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:6px 0;overflow-wrap:anywhere}
+.tagc .v span{white-space:nowrap}
+.tagc .v.long{font-size:clamp(24px,3vw,34px)}
 .tagc .d{font-size:15px}
 .tagc.n .d{color:#3b3a2c}
 .miss{border:2px dashed var(--line);border-radius:16px;padding:22px 24px}
@@ -95,6 +102,7 @@ button,input,select{font:inherit;font-size:16px}
 .ct td.me{background:color-mix(in srgb,var(--tag) 14%,transparent)}
 .ct th[scope=row]{color:var(--soft);font-weight:500;font-size:14px;width:9.5em}
 .ct .pr{font-weight:800;font-size:18px;white-space:nowrap}
+.ct .pr.long{font-size:15px}
 .ct .best{display:block;font-size:12px;font-weight:700;color:var(--good)}
 .ct .see{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
 .ct .see:hover{border-color:var(--new)}
@@ -167,6 +175,7 @@ button,input,select{font:inherit;font-size:16px}
 .all{border-top:1px solid var(--line)}
 .all summary{cursor:pointer;font-weight:800;font-size:22px;min-height:44px;display:flex;align-items:center}
 .all h3{font-size:16px;margin:22px 0 10px;color:var(--soft)}
+.all h2.grp{font-size:22px;margin:30px 0 0}
 .all .list{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section class="band all">
@@ -230,15 +239,26 @@ $('cty').value=cty;
 
 const money=v=>C[cty].sym+Math.round(v).toLocaleString(C[cty].loc);
 const conv=(r,cat)=>{const c=C[cty],f=c.f[cat]||c.fd;return r.map(v=>rnd(v*f))};
+const rh=a=>'<span>'+money(a[0])+' –</span> <span>'+money(a[1])+'</span>';
+const lng=a=>(money(a[0])+money(a[1])).length>14?' long':'';
 const has=p=>!p.loc||!!p.loc[cty];
 const pr=(p,k)=>{if(p.loc){const a=p.loc[cty];if(!a)return null;return k==='n'?[a[0],a[1]]:[a[2],a[3]]}return conv(p[k],p.cat)};
 const idx=name=>P.findIndex(p=>p.name===name);
 const btn=(p,cls)=>'<button type="button" class="'+cls+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</button>';
 
 $('sugg').innerHTML=P.map(p=>'<option value="'+esc(p.name)+'">').join('');
-$('chips').innerHTML=POPULAR.map(n=>P[idx(n)]).filter(Boolean).map(p=>btn(p,'')).join('');
+const GROUPS=[['popular','🔥 Popular',null],['tech','📱 Tech',['phone','tablet','laptop','watch','audio','console','camera']],['cars','🚗 Cars',['car']],['home','🏠 Home',['home']]];
+let grp='popular';
+const showGroup=g=>{grp=g;const G=GROUPS.find(x=>x[0]===g);
+ $('cats').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
+ const l=G[2]?P.filter(p=>G[2].includes(p.cat)&&has(p)):POPULAR.map(n=>P[idx(n)]).filter(Boolean);
+ const top=g==='tech'?G[2].flatMap(k=>l.filter(p=>p.cat===k).slice(0,2)):l;
+ $('chips').innerHTML=top.map(p=>btn(p,'')).join('')+(G[2]&&top.length<l.length?'<button type="button" data-more="1">See all '+l.length+' →</button>':'');};
+$('cats').innerHTML=GROUPS.map(g=>'<button type="button" role="tab" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
+$('cats').addEventListener('click',ev=>{const b=ev.target.closest('button[data-g]');if(b)showGroup(b.dataset.g)});
+showGroup('popular');
 $('browseT').textContent='Browse all '+P.length+' products we have prices for';
-$('browseL').innerHTML=Object.keys(CATS).map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>btn(p,'pill')).join('')+'</div>':''}).join('');
+$('browseL').innerHTML=GROUPS.filter(g=>g[2]).map(g=>'<h2 class="grp">'+g[1]+'</h2>'+g[2].map(k=>{const l=P.filter(p=>p.cat===k);return l.length?'<h3>'+CATS[k]+'</h3><div class="list">'+l.map(p=>btn(p,'pill')).join('')+'</div>':''}).join('')).join('');
 $('upd').textContent='Prices are estimates of typical prices as of '+D.updated+', based on official prices and common shop deals. Used prices are for items in good condition. Prices for Israel and the UK are worked out from US prices with typical local mark-ups, so it is worth checking local shops too. Car prices are checked separately for each country.';
 
 function search(q){
@@ -264,8 +284,8 @@ function render(){
   const pics=PH[cur.name]||[];
   const tile=pics.length?'<a class="ph" href="'+photoLink(cur)+'" title="See photos of '+esc(cur.name)+'"><img src="'+esc(img(pics[0][0],400))+'" alt="'+esc(cur.name)+'" loading="lazy"><span>'+(pics[0][3]?'Similar model':'Photos ('+pics.length+')')+'</span></a>':'<a class="ph none" href="'+photoLink(cur)+'">No free photo yet</a>';
   r.innerHTML='<div class="hero">'+tile+'<div><h2>'+esc(cur.name)+'</h2><p class="sub">Estimated fair prices in '+c.place+', updated '+esc(D.updated)+'.</p></div></div>'+
-   '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v">'+money(n[0])+' – '+money(n[1])+'</div><div class="d">'+nd+'</div></div>'+
-   '<div class="tagc"><div class="k">Good price second hand</div><div class="v">'+money(u[0])+' – '+money(u[1])+'</div><div class="d">'+(cur.cat==='car'?'For a car about 3 years old with normal mileage. Pay less for high mileage or any accident history.':'Pay closer to '+money(u[0])+' if there are scratches or no box.')+'</div></div></div>'+
+   '<div class="tags"><div class="tagc n"><div class="k">Good price new</div><div class="v'+lng(n)+'">'+rh(n)+'</div><div class="d">'+nd+'</div></div>'+
+   '<div class="tagc"><div class="k">Good price second hand</div><div class="v'+lng(u)+'">'+rh(u)+'</div><div class="d">'+(cur.cat==='car'?'For a car about 3 years old with normal mileage. Pay less for high mileage or any accident history.':'Pay closer to '+money(u[0])+' if there are scratches or no box.')+'</div></div></div>'+
    '<div class="cmp" id="cmpBox"></div>';
   const sib=siblings(cur,s.more).filter(has);
   opts=sib.length?[cur,...sib]:[];
@@ -306,7 +326,7 @@ function renderCmp(){
  const cheapN=list.length?low('n'):null,cheapU=list.length?low('u'):null;
  const me=p=>p===cur?'me':'';
  const cell=(p,i,html)=>'<td class="'+me(p)+'">'+html+'</td>';
- const priceRow=(label,k,cheap)=>'<tr><th scope="row">'+label+'</th>'+list.map((p,i)=>{const r=rng(p,k);return cell(p,i,'<span class="pr">'+money(r[0])+' – '+money(r[1])+'</span>'+(p===cheap?'<span class="best">Cheapest</span>':''))}).join('')+'</tr>';
+ const priceRow=(label,k,cheap)=>'<tr><th scope="row">'+label+'</th>'+list.map((p,i)=>{const r=rng(p,k);return cell(p,i,'<span class="pr'+lng(r)+'">'+money(r[0])+' – '+money(r[1])+'</span>'+(p===cheap?'<span class="best">Cheapest</span>':''))}).join('')+'</tr>';
  let h='<h3>Compare models</h3><p class="small" style="margin:0">Pick 2 to 4 models to see them side by side. You can leave out '+esc(cur.name)+' if you want to compare other models.</p>'+
   '<div class="picks">'+opts.map(p=>'<button type="button" class="pill" data-c="'+P.indexOf(p)+'" aria-pressed="'+cmp.includes(p)+'">'+esc(p.name)+(p===cur?' (this one)':'')+'</button>').join('')+'</div>';
  if(list.length<2){box.innerHTML=h+'<p class="small">Pick '+(list.length?'one more model':'at least 2 models')+' to compare.</p>';return}
@@ -348,10 +368,10 @@ function pick(ev){
  const b=ev.target.closest('button[data-i]');if(!b)return;go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
-$('chips').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
+$('chips').addEventListener('click',ev=>{if(ev.target.closest('button[data-more]')){const d=$('browse');d.open=true;d.scrollIntoView({behavior:'smooth'});return}const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
 $('res').addEventListener('click',pick);
 $('browseL').addEventListener('click',pick);
-$('cty').addEventListener('change',()=>{cty=$('cty').value;try{localStorage.setItem('fairtag-cty',cty)}catch(_){}$('pp').value='';checked=0;if(query)render()});
+$('cty').addEventListener('change',()=>{cty=$('cty').value;try{localStorage.setItem('fairtag-cty',cty)}catch(_){}$('pp').value='';checked=0;showGroup(grp);if(query)render()});
 $('pf').addEventListener('submit',ev=>{ev.preventDefault();checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 $('pp').addEventListener('input',()=>{checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 
