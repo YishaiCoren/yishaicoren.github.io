@@ -114,7 +114,7 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.tags{grid-template-columns:minmax(0,1fr)}}
 .revs{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
 .rtop{display:flex;gap:16px;align-items:center;margin-bottom:16px}.rtop h3{font-size:24px}.rtop .sub{margin:4px 0 0}
-.rbadge{width:76px;height:76px;flex:none;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:32px}
+.rbadge{min-width:76px;height:76px;padding:0 12px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:32px}
 .rbadge small{font-size:15px}.rbadge.good{background:var(--good)}.rbadge.ok{background:var(--warn)}.rbadge.bad{background:light-dark(#b3261e,#ff8a80)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rvc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
@@ -124,6 +124,16 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 .rvc p{margin:0;flex:1}.rvc a{font-size:14px;font-weight:700;color:var(--new)}
 .rmore{margin-top:12px}.rmore summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .revs .small{margin-top:12px}
+.rbadge small{font-size:14px;opacity:.85;margin-left:1px}.rvc .ro{font-size:12px;color:var(--soft);margin-top:-4px}
+.topr{background:var(--card);border-top:1px solid var(--line)}
+.topr .th{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:18px}.topr h2{font-size:clamp(26px,3.4vw,36px)}
+.topr label{font-weight:700;display:flex;gap:8px;align-items:center}.topr select{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
+.rank li{counter-increment:r;display:grid;grid-template-columns:2.2em 58px minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.rank li::before{content:counter(r);font-weight:800;font-size:20px;color:var(--soft);text-align:center}
+.rank .mb{width:58px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.rank .mb.good{background:var(--good)}.rank .mb.ok{background:var(--warn)}.rank .mb.bad{background:light-dark(#b3261e,#ff8a80)}
+.rank a{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}.rank a:hover{color:var(--new)}.rank .mt{display:block;font-size:13px;color:var(--soft)}
 </style>
 <main>
 <section class="band res" aria-live="polite">
@@ -193,6 +203,13 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 .all h2.grp{font-size:22px;margin:30px 0 0}
 .all .list{display:flex;flex-wrap:wrap;gap:8px}
 </style>
+<section class="band topr" id="top">
+ <div class="wrap">
+  <div class="th"><h2>🏆 Top rated by critics</h2><label for="topSel">Show <select id="topSel"></select></label></div>
+  <ol class="rank" id="rankL"></ol>
+  <p class="small" id="rankNote"></p>
+ </div>
+</section>
 <section class="band all">
  <div class="wrap">
   <details id="browse">
@@ -225,6 +242,9 @@ const PH=window.FT_PHOTOS||{};
 const RV=window.FT_REVIEWS||{};
 const slug=n=>n.toLowerCase().replace(/"/g,'-inch').replace(/\+/g,'-plus').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pageLink=p=>'p/'+slug(p.name)+'.html';
+const f10=v=>(v/10).toFixed(1);
+const crit=p=>{const l=RV[p.name];if(!l||!l.length)return null;const sc=l.filter(r=>r[2]!=null).map(r=>r[2]),pos=l.filter(r=>r[5]==='p').length;return {l,sc,pos,avg:sc.length>=3?sc.reduce((a,b)=>a+b,0)/sc.length:null,pct:Math.round(pos/l.length*100)}};
+const toneOf=v=>v>=75?'good':v>=50?'ok':'bad';
 const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
 const photoLink=p=>'photos.html?p='+encodeURIComponent(p.name);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9+]+/g,' ').trim();
@@ -266,13 +286,24 @@ const idx=name=>P.findIndex(p=>p.name===name);
 const btn=(p,cls)=>'<button type="button" class="'+cls+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</button>';
 
 $('sugg').innerHTML=P.map(p=>'<option value="'+esc(p.name)+'">').join('');
-const GROUPS=[['popular','🔥 Popular',null],['tech','📱 Tech',['phone','tablet','laptop','watch','audio','console','camera']],['cars','🚗 Cars',['car']],['home','🏠 Home',['home']]];
+const GROUPS=[['popular','🔥 Popular',null],['top','🏆 Top rated',null],['tech','📱 Tech',['phone','tablet','laptop','watch','audio','console','camera']],['cars','🚗 Cars',['car']],['home','🏠 Home',['home']]];
 let grp='popular';
 const showGroup=g=>{grp=g;const G=GROUPS.find(x=>x[0]===g);
  $('cats').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g===g));
+ if(g==='top'){const r=ranked(null).slice(0,8);$('chips').innerHTML=r.map(p=>'<button type="button" data-i="'+P.indexOf(p)+'">'+f10(crit(p).avg)+' · '+esc(p.name)+'</button>').join('')+'<button type="button" data-more="top">Full ranking →</button>';return}
  const l=G[2]?P.filter(p=>G[2].includes(p.cat)&&has(p)):POPULAR.map(n=>P[idx(n)]).filter(Boolean);
  const top=g==='tech'?G[2].flatMap(k=>l.filter(p=>p.cat===k).slice(0,2)):l;
  $('chips').innerHTML=top.map(p=>btn(p,'')).join('')+(G[2]&&top.length<l.length?'<button type="button" data-more="1">See all '+l.length+' →</button>':'');};
+function ranked(cats){const seen=new Set();return P.filter(p=>(!cats||cats.includes(p.cat))&&crit(p)&&crit(p).avg!=null).filter(p=>{const k=JSON.stringify(RV[p.name]);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>crit(b).avg-crit(a).avg||crit(b).l.length-crit(a).l.length)}
+const RANKF=[['all','All products',null],...GROUPS.filter(g=>g[2]).map(g=>[g[0],g[1].replace(/^\S+ /,'')+' (all)',g[2]]),...Object.keys(CATS).filter(k=>P.some(p=>p.cat===k&&RV[p.name])).map(k=>[k,CATS[k],[k]])];
+$('topSel').innerHTML=RANKF.map(f=>'<option value="'+f[0]+'">'+esc(f[1])+'</option>').join('');
+function drawRank(){
+ const f=RANKF.find(x=>x[0]===$('topSel').value)||RANKF[0],r=ranked(f[2]);
+ $('rankL').innerHTML=r.map(p=>{const c=crit(p);return '<li><span class="mb '+toneOf(c.avg)+'">'+f10(c.avg)+'</span><span><a href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</a><span class="mt">'+esc(CATS[p.cat])+' · '+c.l.length+' reviews · '+c.pos+' positive</span></span></li>'}).join('')||'<li style="display:block">No ranked products here yet.</li>';
+ const un=P.filter(p=>(!f[2]||f[2].includes(p.cat))&&crit(p)&&crit(p).avg==null);
+ $('rankNote').innerHTML='Ranked by critic score out of 10 (the average of reviews that give a number; a product needs at least 3). '+(un.length?'Also reviewed, but not enough number scores to rank: '+un.map(p=>'<a href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</a> ('+crit(p).pos+' of '+crit(p).l.length+' positive)').join(', ')+'. ':'')+'We\'re adding reviews for more products.';
+}
+$('topSel').addEventListener('change',drawRank);drawRank();
 $('cats').innerHTML=GROUPS.map(g=>'<button type="button" role="tab" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
 $('cats').addEventListener('click',ev=>{const b=ev.target.closest('button[data-g]');if(b)showGroup(b.dataset.g)});
 showGroup('popular');
@@ -328,14 +359,12 @@ function render(){
 }
 
 function revHtml(p){
- const l=RV[p.name];if(!l||!l.length)return '';
- const sc=l.filter(r=>r[2]!=null).map(r=>r[2]),pos=l.filter(r=>r[5]==='p').length;
- const avg=sc.length>=3?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null,pct=Math.round(pos/l.length*100);
- const v=avg!=null?avg:pct,tone=v>=75?'good':v>=50?'ok':'bad';
- const card=r=>'<article class="rvc"><div class="rh"><b>'+esc(r[0])+'</b><span class="rs '+r[5]+'">'+esc(r[3])+'</span></div><p>'+esc(r[4])+'</p><a href="'+esc(r[1])+'" target="_blank" rel="nofollow noopener">Read on '+esc(r[0])+' ↗</a></article>';
- return '<div class="revs"><div class="rtop"><div class="rbadge '+tone+'">'+(avg!=null?avg:pct+'<small>%</small>')+'</div><div><h3>What critics say</h3><p class="sub">'+(avg!=null?'Critic score '+avg+'/100 from '+sc.length+' scored reviews. ':'')+pos+' of '+l.length+' critics are positive.</p></div></div>'+
+ const c=crit(p);if(!c)return '';const {l,sc,pos,avg,pct}=c;
+ const tone=toneOf(avg!=null?avg:pct);
+ const card=r=>{const n=r[2]!=null?f10(r[2])+'/10':null;return '<article class="rvc"><div class="rh"><b>'+esc(r[0])+'</b><span class="rs '+r[5]+'">'+esc(n||r[3])+'</span></div>'+(n&&!/\/10{1,2}0?$/.test(r[3])?'<span class="ro">'+esc(r[0])+'\'s own rating: '+esc(r[3])+'</span>':'')+'<p>'+esc(r[4])+'</p><a href="'+esc(r[1])+'" target="_blank" rel="nofollow noopener">Read on '+esc(r[0])+' ↗</a></article>'};
+ return '<div class="revs"><div class="rtop"><div class="rbadge '+tone+'">'+(avg!=null?f10(avg)+'<small>/10</small>':pct+'<small>%</small>')+'</div><div><h3>What critics say</h3><p class="sub">'+(avg!=null?'Critic score '+f10(avg)+' out of 10, from '+sc.length+' reviews that give a score. ':'Not enough number scores for a critic score yet. ')+pos+' of '+l.length+' critics are positive. <a href="#top">See top rated →</a></p></div></div>'+
   '<div class="rgrid">'+l.slice(0,3).map(card).join('')+'</div>'+(l.length>3?'<details class="rmore"><summary>Show all '+l.length+' reviews</summary><div class="rgrid">'+l.slice(3).map(card).join('')+'</div></details>':'')+
-  '<p class="small">Summaries written by Fair Tag in our own words; scores belong to each site. Gathered '+esc(window.FT_REVIEWS_DATE||'')+'.</p></div>';
+  '<p class="small">Summaries written by Fair Tag in our own words. Each site\'s score is converted to a score out of 10. Gathered '+esc(window.FT_REVIEWS_DATE||'')+'.</p></div>';
 }
 
 function siblings(p,more){
@@ -398,9 +427,10 @@ function pick(ev){
  const b=ev.target.closest('[data-i]');if(!b)return;ev.preventDefault();go(P[+b.dataset.i].name);$('res').scrollIntoView({behavior:'smooth',block:'start'})}
 
 $('f').addEventListener('submit',ev=>{ev.preventDefault();go($('q').value)});
-$('chips').addEventListener('click',ev=>{if(ev.target.closest('button[data-more]')){const d=$('browse');d.open=true;d.scrollIntoView({behavior:'smooth'});return}const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
+$('chips').addEventListener('click',ev=>{const m=ev.target.closest('button[data-more]');if(m){if(m.dataset.more==='top'){$('top').scrollIntoView({behavior:'smooth'});return}const d=$('browse');d.open=true;d.scrollIntoView({behavior:'smooth'});return}const b=ev.target.closest('button[data-i]');if(b)go(P[+b.dataset.i].name)});
 $('res').addEventListener('click',pick);
 $('browseL').addEventListener('click',pick);
+$('rankL').addEventListener('click',pick);$('rankNote').addEventListener('click',pick);
 $('cty').addEventListener('change',()=>{cty=$('cty').value;try{localStorage.setItem('fairtag-cty',cty)}catch(_){}$('pp').value='';checked=0;showGroup(grp);if(query)render()});
 $('pf').addEventListener('submit',ev=>{ev.preventDefault();checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
 $('pp').addEventListener('input',()=>{checked=parseFloat($('pp').value)||0;cur&&drawMeter()});
