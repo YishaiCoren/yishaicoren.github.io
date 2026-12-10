@@ -114,7 +114,7 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:600px){.tags{grid-template-columns:minmax(0,1fr)}}
 .revs{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
 .rtop{display:flex;gap:16px;align-items:center;margin-bottom:16px}.rtop h3{font-size:24px}.rtop .sub{margin:4px 0 0}
-.rbadge{min-width:76px;height:76px;padding:0 12px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:32px}
+.rbadge{min-width:76px;height:76px;padding:0 12px;flex:none;border-radius:16px;display:flex;align-items:center;justify-content:center;color:light-dark(#fff,#0f1115);font-weight:800;font-size:32px}
 .rbadge small{font-size:15px}.rbadge.good{background:var(--good)}.rbadge.ok{background:var(--warn)}.rbadge.bad{background:light-dark(#b3261e,#ff8a80)}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .rvc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);display:flex;flex-direction:column;gap:6px}
@@ -131,7 +131,7 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 .rank{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:r}
 .rank li{counter-increment:r;display:grid;grid-template-columns:2.2em 58px minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .rank li::before{content:counter(r);font-weight:800;font-size:20px;color:var(--soft);text-align:center}
-.rank .mb{width:58px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.rank .mb{width:58px;height:44px;border-radius:10px;display:grid;place-items:center;color:light-dark(#fff,#0f1115);font-weight:800;font-size:20px}
 .rank .mb.good{background:var(--good)}.rank .mb.ok{background:var(--warn)}.rank .mb.bad{background:light-dark(#b3261e,#ff8a80)}
 .rank a{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}.rank a:hover{color:var(--new)}.rank .mt{display:block;font-size:13px;color:var(--soft)}
 </style>
@@ -243,7 +243,7 @@ const RV=window.FT_REVIEWS||{};
 const slug=n=>n.toLowerCase().replace(/"/g,'-inch').replace(/\+/g,'-plus').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const pageLink=p=>'p/'+slug(p.name)+'.html';
 const f10=v=>(v/10).toFixed(1);
-const crit=p=>{const l=RV[p.name];if(!l||!l.length)return null;const sc=l.filter(r=>r[2]!=null).map(r=>r[2]),pos=l.filter(r=>r[5]==='p').length;return {l,sc,pos,avg:sc.length>=3?sc.reduce((a,b)=>a+b,0)/sc.length:null,pct:Math.round(pos/l.length*100)}};
+const EST={'Best in Class':95,'Platinum Award':95,'Must-have':95,"Editor's Choice":90,'Award winner':90,'Highly recommended':90,'Best vacuum 2024':90,'Recommended':85,'T3 Recommends':85,'Great Value':85,'Positive':80,'Mixed':60,'Negative':30};const scoreOf=r=>r[2]!=null?r[2]:(EST[r[3]]!=null?EST[r[3]]:{p:80,m:60,n:30}[r[5]]);const crit=p=>{const l=RV[p.name];if(!l||!l.length)return null;const sc=l.map(scoreOf),est=l.filter(r=>r[2]==null).length,pos=l.filter(r=>r[5]==='p').length;return {l,sc,est,pos,avg:sc.reduce((a,b)=>a+b,0)/sc.length,pct:Math.round(pos/l.length*100)}};
 const toneOf=v=>v>=75?'good':v>=50?'ok':'bad';
 const img=(f,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width='+w;
 const photoLink=p=>'photos.html?p='+encodeURIComponent(p.name);
@@ -301,7 +301,7 @@ function drawRank(){
  const f=RANKF.find(x=>x[0]===$('topSel').value)||RANKF[0],r=ranked(f[2]);
  $('rankL').innerHTML=r.map(p=>{const c=crit(p);return '<li><span class="mb '+toneOf(c.avg)+'">'+f10(c.avg)+'</span><span><a href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</a><span class="mt">'+esc(CATS[p.cat])+' · '+c.l.length+' reviews · '+c.pos+' positive</span></span></li>'}).join('')||'<li style="display:block">No ranked products here yet.</li>';
  const un=P.filter(p=>(!f[2]||f[2].includes(p.cat))&&crit(p)&&crit(p).avg==null);
- $('rankNote').innerHTML='Ranked by critic score out of 10 (the average of reviews that give a number; a product needs at least 3). '+(un.length?'Also reviewed, but not enough number scores to rank: '+un.map(p=>'<a href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</a> ('+crit(p).pos+' of '+crit(p).l.length+' positive)').join(', ')+'. ':'')+'We\'re adding reviews for more products.';
+ $('rankNote').innerHTML='Ranked by critic score out of 10: the average of every review. When a site gives no number, we convert its verdict (for example Editor\'s Choice = 9, Positive = 8, Mixed = 6). '+(un.length?'Also reviewed, but not enough number scores to rank: '+un.map(p=>'<a href="'+pageLink(p)+'" data-i="'+P.indexOf(p)+'">'+esc(p.name)+'</a> ('+crit(p).pos+' of '+crit(p).l.length+' positive)').join(', ')+'. ':'')+'We\'re adding reviews for more products.';
 }
 $('topSel').addEventListener('change',drawRank);drawRank();
 $('cats').innerHTML=GROUPS.map(g=>'<button type="button" role="tab" data-g="'+g[0]+'">'+g[1]+'</button>').join('');
@@ -361,8 +361,8 @@ function render(){
 function revHtml(p){
  const c=crit(p);if(!c)return '';const {l,sc,pos,avg,pct}=c;
  const tone=toneOf(avg!=null?avg:pct);
- const card=r=>{const n=r[2]!=null?f10(r[2])+'/10':null;return '<article class="rvc"><div class="rh"><b>'+esc(r[0])+'</b><span class="rs '+r[5]+'">'+esc(n||r[3])+'</span></div>'+(n&&!/\/10{1,2}0?$/.test(r[3])?'<span class="ro">'+esc(r[0])+'\'s own rating: '+esc(r[3])+'</span>':'')+'<p>'+esc(r[4])+'</p><a href="'+esc(r[1])+'" target="_blank" rel="nofollow noopener">Read on '+esc(r[0])+' ↗</a></article>'};
- return '<div class="revs"><div class="rtop"><div class="rbadge '+tone+'">'+(avg!=null?f10(avg)+'<small>/10</small>':pct+'<small>%</small>')+'</div><div><h3>What critics say</h3><p class="sub">'+(avg!=null?'Critic score '+f10(avg)+' out of 10, from '+sc.length+' reviews that give a score. ':'Not enough number scores for a critic score yet. ')+pos+' of '+l.length+' critics are positive. <a href="#top">See top rated →</a></p></div></div>'+
+ const card=r=>{const e=r[2]==null,n=f10(scoreOf(r))+'/10'+(e?' est.':'');return '<article class="rvc"><div class="rh"><b>'+esc(r[0])+'</b><span class="rs '+r[5]+'">'+esc(n)+'</span></div>'+(e?'<span class="ro">No number given. '+esc(r[0])+'\'s verdict: '+esc(r[3])+'</span>':!/\/10{1,2}0?$/.test(r[3])?'<span class="ro">'+esc(r[0])+'\'s own rating: '+esc(r[3])+'</span>':'')+'<p>'+esc(r[4])+'</p><a href="'+esc(r[1])+'" target="_blank" rel="nofollow noopener">Read on '+esc(r[0])+' ↗</a></article>'};
+ return '<div class="revs"><div class="rtop"><div class="rbadge '+tone+'">'+(avg!=null?f10(avg)+'<small>/10</small>':pct+'<small>%</small>')+'</div><div><h3>What critics say</h3><p class="sub">'+(avg!=null?'Critic score '+f10(avg)+' out of 10, from '+l.length+' reviews'+(c.est?' ('+c.est+' converted from the site\'s verdict, marked "est.")':'')+'. ':'Not enough number scores for a critic score yet. ')+pos+' of '+l.length+' critics are positive. <a href="#top">See top rated →</a></p></div></div>'+
   '<div class="rgrid">'+l.slice(0,3).map(card).join('')+'</div>'+(l.length>3?'<details class="rmore"><summary>Show all '+l.length+' reviews</summary><div class="rgrid">'+l.slice(3).map(card).join('')+'</div></details>':'')+
   '<p class="small">Summaries written by Fair Tag in our own words. Each site\'s score is converted to a score out of 10. Gathered '+esc(window.FT_REVIEWS_DATE||'')+'.</p></div>';
 }
