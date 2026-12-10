@@ -2,7 +2,8 @@
    To update a price, change the numbers on that product's line.
    Each line: [name, category, other names people search, new low, new high, used low, used high, flags, what it is best for]
    Prices are in US dollars; the site converts them for Israel and the UK.
-   Flags: a = Apple product, d = no longer sold new by the maker (new prices are what you may still find) */
+   Flags: a = Apple product, d = no longer sold new by the maker (new prices are what you may still find)
+   Cars have a last part with prices per country in local money: {us:[new low,new high,used low,used high], il:[...], uk:[...]}. A missing country means we have no checked price there. */
 window.FT_DATA = {
 updated: 'December 2026',
 items: [
@@ -108,7 +109,23 @@ items: [
 ['Apple TV 4K','home','apple tv 4k streaming box',179,199,100,130,'a','Streaming box for any TV'],
 ['HomePod mini','home','homepod mini apple speaker smart speaker',109,129,60,80,'a','Small smart speaker for Apple users'],
 ['Echo Dot','home','amazon echo dot alexa smart speaker',29,49,15,25,'','Small Alexa smart speaker'],
-['AirTag 4-pack','home','airtag airtags apple tracker 4 pack',79,99,50,65,'a','Find keys and bags with your iPhone']
+['AirTag 4-pack','home','airtag airtags apple tracker 4 pack',79,99,50,65,'a','Find keys and bags with your iPhone'],
+// Cars: prices are set per country (local currency). New = typical starting to mid-range trim; used = about 3 years old, normal mileage.
+['Toyota Corolla','car','toyota corolla car sedan hybrid',24000,29000,18500,22500,'','Reliable, economical everyday car',{"us":[24000,29000,18500,22500],"il":[152000,160000,105000,120000],"uk":[30000,35000,17500,21500]}],
+['Toyota Camry','car','toyota camry car sedan hybrid',31000,37500,22000,27000,'','Roomy, comfortable hybrid sedan',{"us":[31000,37500,22000,27000]}],
+['Toyota RAV4','car','toyota rav4 rav 4 car suv hybrid',33900,42000,26000,31000,'','Popular family SUV that holds its value',{"us":[33900,42000,26000,31000],"il":[215000,245000,150000,175000],"uk":[43800,50000,24000,29000]}],
+['Honda Civic','car','honda civic car sedan hatchback',25000,31000,20500,25000,'','Fun, efficient compact car',{"us":[25000,31000,20500,25000]}],
+['Honda CR-V','car','honda crv cr v car suv hybrid',33000,40000,26000,31000,'','Spacious family SUV, very dependable',{"us":[33000,40000,26000,31000]}],
+['Hyundai Tucson','car','hyundai tucson car suv hybrid',31000,41000,21000,25000,'','Family SUV with lots of equipment',{"us":[31000,41000,21000,25000],"il":[195000,215000,125000,145000],"uk":[33000,40000,18500,22500]}],
+['Kia Sportage','car','kia sportage car suv hybrid',30000,38000,21000,25500,'','Stylish family SUV, long warranty',{"us":[30000,38000,21000,25500],"il":[180000,220000,120000,145000],"uk":[31400,38000,18000,22000]}],
+['Kia Niro Hybrid','car','kia niro hybrid car crossover',28000,34000,20000,24000,'','Small crossover that sips fuel',{"us":[28000,34000,20000,24000],"il":[170000,177000,115000,130000]}],
+['Kia Picanto','car','kia picanto car small city',0,0,0,0,'','Small, cheap city car',{"il":[95000,100000,65000,75000],"uk":[16700,19000,9500,11500]}],
+['Tesla Model 3','car','tesla model 3 car electric ev sedan',37000,45000,22000,27000,'','Electric sedan with long range',{"us":[37000,45000,22000,27000],"il":[191000,226000,115000,135000],"uk":[38000,47000,20000,25000]}],
+['Tesla Model Y','car','tesla model y car electric ev suv',40000,50000,25000,31000,'','Best-selling electric SUV',{"us":[40000,50000,25000,31000],"il":[243000,290000,140000,165000],"uk":[42000,52000,24000,30000]}],
+['Hyundai Ioniq 5','car','hyundai ioniq 5 car electric ev suv',36000,48000,22000,28000,'','Electric SUV with very fast charging',{"us":[36000,48000,22000,28000],"il":[205000,230000,120000,140000]}],
+['BYD Atto 3','car','byd atto 3 car electric ev suv',0,0,0,0,'','Affordable electric SUV',{"il":[155000,165000,85000,100000]}],
+['Ford F-150','car','ford f150 f 150 car truck pickup',40000,60000,35000,45000,'','America\'s favourite pickup truck',{"us":[40000,60000,35000,45000]}],
+['Chevrolet Equinox','car','chevrolet chevy equinox car suv',31000,37000,20000,24000,'','Simple, good-value family SUV',{"us":[31000,37000,20000,24000]}]
 ],
 tips: {
 phone: 'Before paying for a used phone, check the battery health (85% or more is good), make sure it is signed out of iCloud or Google, and ask for the IMEI number so you can check it is not reported stolen.',
@@ -118,6 +135,7 @@ watch: 'For a used smartwatch, make sure it has been removed from the seller\'s 
 audio: 'Fake earbuds and headphones are very common second hand. Check the serial number on the maker\'s website, and plan on new ear tips or cushions.',
 console: 'For a used console or headset, test the controllers in person if you can, check it is reset and signed out, and ask about the warranty. Disc versions are usually worth a bit more than digital ones.',
 camera: 'For a used camera, ask for the shutter count, look at the sensor and screen for marks, and check which batteries, chargers and lenses are included.',
+car: 'Before buying a used car, get its history report (accidents, past owners, mileage), have an independent mechanic inspect it, check the service records and take a proper test drive. Never pay a deposit before you have seen the car in person.',
 home: 'For used appliances, ask how old the battery or motor is, check that all attachments are included, and if you can, watch it running before you pay.'
 }
 };
